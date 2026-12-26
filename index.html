@@ -693,15 +693,22 @@
     .card-top {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 5px;
+      flex-wrap: nowrap;
+      gap: 4px;
+      min-width: 0;
     }
 
     .type-badge {
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 2px 6px;
       border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .type-badge.speaker { background: #eff6ff; color: #1d4ed8; }
@@ -710,8 +717,10 @@
     .status-badge {
       font-size: 10.5px;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 2.5px 6.5px;
       border-radius: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .status-badge.red { background: #fee2e2; color: #b91c1c; }
@@ -719,9 +728,9 @@
     .status-badge.green { background: #dcfce7; color: #15803d; }
 
     .map-chip {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 2.5px 6px;
       border-radius: 7px;
       background: #fee500;
       color: #191919;
@@ -729,6 +738,8 @@
       display: inline-flex;
       align-items: center;
       gap: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .card-del-btn {
@@ -737,21 +748,40 @@
       background: #fff5f5;
       color: #dc2626;
       font-family: inherit;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 2.5px 7px;
       border-radius: 7px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-mid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .card-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .card-place {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       letter-spacing: -0.02em;
+      line-height: 1.3;
     }
 
     .card-detail {
@@ -761,7 +791,7 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      line-height: 1.45;
+      line-height: 1.38;
     }
 
     .card-meta {
@@ -771,22 +801,22 @@
       gap: 6px;
       font-size: 11px;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 1px;
       font-weight: 500;
     }
 
     .card-thumb-wrap {
       position: relative;
-      width: 68px;
-      height: 68px;
+      width: 48px;
+      height: 48px;
       flex-shrink: 0;
       align-self: center;
     }
 
     .card-thumb {
-      width: 68px;
-      height: 68px;
-      border-radius: 12px;
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
       object-fit: cover;
       background: #e2e8f0;
       border: 1px solid var(--border);
@@ -795,14 +825,15 @@
 
     .thumb-more-badge {
       position: absolute;
-      right: 4px;
-      bottom: 4px;
-      background: rgba(15, 23, 42, 0.82);
+      right: 3px;
+      bottom: 3px;
+      background: rgba(15, 23, 42, 0.84);
       color: #fff;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
+      padding: 1px 4px;
+      border-radius: 5px;
+      line-height: 1.2;
     }
 
     .empty-box {
@@ -1340,14 +1371,16 @@
       border-color: var(--navy);
     }
 
-    /* 전체 목록 상태 필터 4개 버튼 한 줄 정렬 */
-    .filter-row.status-row-4 {
+    /* 전체 목록 상태(4개) · 유형(3개) 필터 버튼 동일 크기 한 줄 정렬 */
+    .filter-row.status-row-4,
+    .filter-row.type-row-3 {
       display: flex;
       flex-wrap: nowrap;
       gap: 4px;
     }
 
-    .filter-row.status-row-4 .chip {
+    .filter-row.status-row-4 .chip,
+    .filter-row.type-row-3 .chip {
       flex: 1 1 auto;
       min-width: 0;
       display: inline-flex;
@@ -1371,7 +1404,8 @@
     .chip-dot.green { background: #22c55e; }
 
     @media (max-width: 375px) {
-      .filter-row.status-row-4 .chip {
+      .filter-row.status-row-4 .chip,
+      .filter-row.type-row-3 .chip {
         font-size: 10px;
         padding: 6px 3px;
         gap: 2.5px;
@@ -2601,7 +2635,7 @@
         <button class="chip" data-st="green"><span class="chip-dot green"></span>처리 완료</button>
       </div>
 
-      <div class="filter-row" id="typeFilterRow">
+      <div class="filter-row type-row-3" id="typeFilterRow">
         <button class="chip active" data-tp="all">전체 유형</button>
         <button class="chip" data-tp="speaker">📢 안전 확성기</button>
         <button class="chip" data-tp="stop">🛑 SAFETY CALL</button>
@@ -3977,19 +4011,23 @@
         </div>
         <div class="card-body">
           <div class="card-top">
-            <span class="type-badge ${r.type}">${isStop ? "🛑 SAFETY CALL" : "📢 안전 확성기"}</span>
+            <span class="type-badge ${r.type}" title="${isStop ? "SAFETY CALL (작업 중지)" : "안전 확성기"}" aria-label="${isStop ? "SAFETY CALL" : "안전 확성기"}">${isStop ? "🛑" : "📢"}</span>
             <span class="status-badge ${r.status}">${st.emoji} ${st.label}</span>
             ${mapChipHtml}
             ${adminDelHtml}
           </div>
-          <div class="card-place">${esc(r.place)}</div>
-          <div class="card-detail">${esc(r.detail || "(세부 내용 없음)")}</div>
+          <div class="card-mid">
+            <div class="card-text">
+              <div class="card-place">${esc(r.place)}</div>
+              <div class="card-detail">${esc(r.detail || "(세부 내용 없음)")}</div>
+            </div>
+            ${thumbHtml}
+          </div>
           <div class="card-meta">
             <span>${esc(getDisplayReporter(r))} · ${fmtDate(r.created_at)}</span>
             <span>조치 ${actCount} · 💬 ${comCount}</span>
           </div>
         </div>
-        ${thumbHtml}
       </article>
     `;
   }
@@ -4939,9 +4977,7 @@
           { header: "접수 일시", key: "createdAt", width: 17 },
           { header: "GPS 좌표", key: "gps", width: 20 },
           { header: "카카오맵 링크", key: "map", width: 32 },
-          { header: "댓글 수", key: "comments", width: 8 },
-          { header: "조치 전 사진 링크", key: "beforeLink", width: 32 },
-          { header: "조치 후 사진 링크", key: "afterLink", width: 32 }
+          { header: "댓글 수", key: "comments", width: 8 }
         ];
 
         const headerRow = ws.getRow(1);
@@ -4981,8 +5017,8 @@
             status: p.st.label,
             place: r.place,
             detail: r.detail || "",
-            beforePhoto: bImg ? "" : (p.beforeUrl ? "링크 참조" : "-"),
-            afterPhoto: aImg ? "" : (p.afterUrl ? "링크 참조" : "-"),
+            beforePhoto: bImg ? "" : (p.beforeUrl ? "사진 있음" : "-"),
+            afterPhoto: aImg ? "" : (p.afterUrl ? "사진 있음" : "-"),
             actions: p.actSummary || "-",
             reporter: r.reporter || "익명",
             contact: r.contact || "",
@@ -4990,9 +5026,7 @@
             createdAt: fmtDate(r.created_at),
             gps: hasValidGps(r) ? `${r.gps_lat}, ${r.gps_lng}` : "",
             map: hasValidGps(r) ? buildKakaoMapUrl(r.gps_lat, r.gps_lng, r.place) : "",
-            comments: (commentsByReport[r.id] || []).length,
-            beforeLink: p.photos.join("\n"),
-            afterLink: p.afterUrl || ""
+            comments: (commentsByReport[r.id] || []).length
           });
 
           const hasImg = Boolean(bImg || aImg);
@@ -5065,9 +5099,7 @@
         "세부 내용": r.detail || "",
         "접수 일시": fmtDate(r.created_at),
         "단계별 조치 이력": p.actSummary,
-        "댓글 수": (commentsByReport[r.id] || []).length,
-        "조치 전 사진 링크": p.photos.join("\n"),
-        "조치 후 사진 링크": p.afterUrl || ""
+        "댓글 수": (commentsByReport[r.id] || []).length
       };
     });
 
@@ -5076,7 +5108,7 @@
       ws["!cols"] = [
         { wch: 10 }, { wch: 22 }, { wch: 12 }, { wch: 26 },
         { wch: 22 }, { wch: 38 }, { wch: 10 }, { wch: 12 }, { wch: 16 },
-        { wch: 36 }, { wch: 18 }, { wch: 44 }, { wch: 9 }, { wch: 38 }, { wch: 38 }
+        { wch: 36 }, { wch: 18 }, { wch: 44 }, { wch: 9 }
       ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "접수목록");
