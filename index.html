@@ -1453,6 +1453,29 @@
 
     .role-toggle-btn:active { background: #e2e8f0; }
 
+    .role-del-btn {
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      color: #dc2626;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .role-del-btn:active { background: #fee2e2; }
+
+    .self-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #2563eb;
+      background: #eff6ff;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
     /* Approval Request Cards */
     .req-card {
       background: #fff;
@@ -2021,7 +2044,7 @@
             </button>
             <button type="button" class="role-choice-card" data-new-role="sysadmin" id="choiceSysAdmin">
               <div class="role-choice-title">🛡️ 시스템 관리자</div>
-              <div class="role-choice-desc">모든 기능 · 권한 승인 · 접수 삭제 · 관리자 추가</div>
+              <div class="role-choice-desc">모든 기능 · 권한 승인 · 담당자/접수 삭제 · 관리자 추가</div>
             </button>
           </div>
         </div>
@@ -4087,36 +4110,83 @@
       const items = res.data.items || [];
       const admin = isSysAdmin();
 
+      const myIdLower = String(staff?.id || "").trim().toLowerCase();
+
       el.innerHTML = items
         .map((m) => {
-          const isRootAdmin = String(m.id || "").trim().toLowerCase() === "admin";
+          const mIdLower = String(m.id || "").trim().toLowerCase();
+          const isRootAdmin = mIdLower === "admin";
+          const isSelf = mIdLower === myIdLower;
           const role = isRootAdmin ? "sysadmin" : (m.role || "safety_staff");
           const badgeHtml =
             role === "sysadmin"
               ? `<span class="role-pill sysadmin">🛡️ 시스템 관리자</span>`
               : `<span class="role-pill safety_staff">🦺 안전 담당자</span>`;
 
+          const selfTagHtml = isSelf ? `<span class="self-tag">나</span>` : "";
+
           const toggleHtml =
-            admin && !isRootAdmin
+            admin && !isRootAdmin && !isSelf
               ? `<button type="button" class="role-toggle-btn" data-toggle-id="${esc(m.id)}" data-next-role="${role === "sysadmin" ? "safety_staff" : "sysadmin"}">${role === "sysadmin" ? "담당자로" : "관리자 승격"}</button>`
+              : "";
+
+          const deleteHtml =
+            admin && !isRootAdmin && !isSelf
+              ? `<button type="button" class="role-del-btn" data-del-staff-id="${esc(m.id)}" data-del-staff-name="${esc(m.name || m.id)}">삭제</button>`
               : "";
 
           return `
             <div class="account-item">
               <div class="account-left">
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                   <strong>${esc(m.name)}</strong>
                   <span style="color:#64748b; font-size:12px;">(${esc(m.id)})</span>
+                  ${selfTagHtml}
                 </div>
                 <div style="display:flex; align-items:center; gap:6px;">
                   ${badgeHtml}
                   <span style="font-size:11px; color:#94a3b8;">${fmtDate(m.created_at).slice(0, 10)}</span>
                 </div>
               </div>
-              <div class="account-right">${toggleHtml}</div>
+              <div class="account-right">${toggleHtml}${deleteHtml}</div>
             </div>`;
         })
         .join("");
+
+      el.querySelectorAll("[data-del-staff-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const targetId = btn.dataset.delStaffId;
+          const targetName = btn.dataset.delStaffName;
+          if (!confirm(`정말로 '${targetName} (${targetId})' 계정을 삭제할까요?\n삭제된 계정은 즉시 로그아웃되며 알림 수신도 중단됩니다.`)) {
+            return;
+          }
+
+          setLoading(true, "담당자 삭제 중...");
+          try {
+            const { data, error } = await sb.rpc("ansu_delete_account", {
+              p_token: staff.token,
+              p_target_id: targetId
+            });
+            if (error) {
+              if (String(error.message || "").includes("ansu_delete_account")) {
+                showToast("Supabase SQL Editor에서 최신 supabase_upgrade.sql을 먼저 실행해 주세요.");
+                return;
+              }
+              throw error;
+            }
+            if (!data?.ok) {
+              showToast(data?.error || "담당자 삭제에 실패했습니다.");
+              return;
+            }
+            showToast(`'${targetName} (${targetId})' 계정이 삭제되었습니다.`);
+            await loadStaffList();
+          } catch (err) {
+            showToast("삭제 오류: " + (err.message || "다시 시도해 주세요."));
+          } finally {
+            setLoading(false);
+          }
+        });
+      });
 
       el.querySelectorAll("[data-toggle-id]").forEach((btn) => {
         btn.addEventListener("click", async () => {

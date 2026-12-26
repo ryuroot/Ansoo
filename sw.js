@@ -1,4 +1,4 @@
-const CACHE_NAME = "ansoo-v8";
+const CACHE_NAME = "ansoo-v10";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -39,7 +39,7 @@ self.addEventListener("push", (event) => {
   );
 });
 
-// 상단 알림을 눌렀을 때 현재 앱의 실제 작동 주소(Ansoo)로 바로 열기
+// 상단 알림을 눌렀을 때 현재 앱의 실제 작동 주소로 바로 열기
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const targetUrl = self.registration.scope;
