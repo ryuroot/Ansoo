@@ -829,8 +829,10 @@
       backdrop-filter: blur(5px);
     }
 
+    #beforeAfterModal, #dashboardModal { z-index: 110; }
     #detailModal { z-index: 120; }
     #stopConfirmModal { z-index: 130; }
+    #phoneGuideModal { z-index: 135; }
 
     .modal-backdrop.open { display: flex; }
     .modal-backdrop.center { align-items: center; padding: 16px; }
@@ -1637,8 +1639,74 @@
     .quick-feature-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 9px;
-      margin-bottom: 18px;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .export-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-btn.excel {
+      background: #15803d;
+      color: #fff;
+      border-color: #15803d;
+      padding: 6px 9px;
+      font-size: 11.5px;
+    }
+
+    .mini-btn.pdf {
+      background: #b91c1c;
+      color: #fff;
+      border-color: #b91c1c;
+      padding: 6px 9px;
+      font-size: 11.5px;
+    }
+
+    .period-mode-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date-range-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 13px;
+      margin-bottom: 12px;
+    }
+
+    .date-range-bar.show { display: flex; }
+
+    .date-range-bar input[type="date"] {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    .date-range-bar input[type="date"]:focus {
+      border-color: var(--blue);
+    }
+
+    .date-tilde {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      flex-shrink: 0;
     }
 
     .feature-pill-btn {
@@ -2279,25 +2347,6 @@
       </button>
     </section>
 
-    <!-- QUICK FEATURE BAR: BEFORE/AFTER & MONTHLY DASHBOARD -->
-    <section class="quick-feature-row">
-      <button type="button" class="feature-pill-btn" id="btnOpenBeforeAfter">
-        <span class="fp-icon ba">✨</span>
-        <span class="fp-text">
-          <span class="fp-title">조치 전·후 사례</span>
-          <span class="fp-sub">개선 완료 Before/After</span>
-        </span>
-      </button>
-
-      <button type="button" class="feature-pill-btn" id="btnOpenDashboard">
-        <span class="fp-icon dash">📊</span>
-        <span class="fp-text">
-          <span class="fp-title">월간 현황 · 보고서</span>
-          <span class="fp-sub">통계 · PDF/인쇄 출력</span>
-        </span>
-      </button>
-    </section>
-
     <!-- REPORT LIST SECTION -->
     <section>
       <div class="sec-header">
@@ -2472,18 +2521,37 @@
   </div>
 </div>
 
-<!-- 4. FULL LIST + EXCEL EXPORT MODAL -->
+<!-- 4. FULL LIST + BEFORE/AFTER & STATS + EXPORT MODAL -->
 <div class="modal-backdrop" id="fullListModal">
   <div class="modal-sheet" style="max-height:94vh;">
     <div class="sheet-handle"></div>
     <div class="modal-head">
-      <h3 class="modal-title">📋 전체 접수 목록</h3>
-      <div style="display:flex; align-items:center; gap:6px;">
-        <button class="mini-btn" id="btnExportExcel" style="display:none; background:#15803d; color:#fff; border-color:#15803d;">📊 엑셀</button>
+      <h3 class="modal-title">📋 전체 목록</h3>
+      <div class="export-btn-group">
+        <button type="button" class="mini-btn excel" id="btnExportExcel" style="display:none;">📊 엑셀</button>
+        <button type="button" class="mini-btn pdf" id="btnExportListPdf" style="display:none;">📄 PDF</button>
         <button class="close-btn" data-close="fullListModal">✕</button>
       </div>
     </div>
     <div class="modal-body">
+      <div class="quick-feature-row">
+        <button type="button" class="feature-pill-btn" id="btnOpenBeforeAfter">
+          <span class="fp-icon ba">✨</span>
+          <span class="fp-text">
+            <span class="fp-title">조치 전·후 사진</span>
+            <span class="fp-sub">기간별 Before/After</span>
+          </span>
+        </button>
+
+        <button type="button" class="feature-pill-btn" id="btnOpenDashboard">
+          <span class="fp-icon dash">📊</span>
+          <span class="fp-text">
+            <span class="fp-title">안전 통계 자료</span>
+            <span class="fp-sub">월간 현황 · 보고서</span>
+          </span>
+        </button>
+      </div>
+
       <input type="search" id="searchInput" class="input" placeholder="🔍 장소, 세부 내용, 신고자 검색..." style="margin-bottom:11px;" />
 
       <div class="filter-row" id="statusFilterRow">
@@ -2676,7 +2744,7 @@
     <div class="modal-body">
       <div class="guide-note">
         안수 앱은 안드로이드 <strong>Chrome 엔진</strong>을 통해 백그라운드 알림을 받습니다.<br/>
-        앱을 끈 상태에서도 카톡처럼 바로 울리게 하려면 아래 <strong>3가지</strong>를 한 번만 확인해 주세요.
+        앱을 끈 상태에서도 카톡처럼 바로 울리게 하려면 아래 <strong>2가지</strong>를 한 번만 확인해 주세요.
       </div>
 
       <div class="guide-step-card">
@@ -2697,23 +2765,14 @@
         </div>
       </div>
 
-      <div class="guide-step-card">
-        <div class="guide-step-head"><span class="guide-num">3</span>Chrome 사이트 알림 차단 해제</div>
-        <div class="guide-path">
-          <code>Chrome 앱</code> 열기 → 오른쪽 위 <code>⋮</code> → <code>설정</code> → <code>사이트 설정</code> → <code>알림</code><br/>
-          • 목록에 <strong>ryuroot.github.io</strong>가 차단되어 있다면 눌러서 <strong>허용</strong>으로 변경
-        </div>
-      </div>
-
       <div style="font-size:11.5px; color:#64748b; line-height:1.45; margin-bottom:12px;">
-        ※ 안드로이드 보안 정책상 웹앱 버튼에서 휴대폰 시스템 설정 화면으로 직접 이동하는 것은 차단되어 있습니다. 위 순서대로 설정한 뒤 아래 <strong>알림 권한 다시 확인</strong> 버튼을 눌러 테스트 알림이 뜨는지 확인해 주세요.
+        ※ 안드로이드 보안 정책상 웹앱 버튼에서 휴대폰 시스템 설정 화면으로 직접 이동하는 것은 차단되어 있습니다. 위 2가지를 설정한 뒤 아래 <strong>알림 권한 다시 확인</strong> 버튼을 눌러 테스트 알림이 뜨는지 확인해 주세요.
       </div>
 
-      <div class="btn-row" style="margin-bottom:8px;">
+      <div class="btn-row">
         <button type="button" class="btn btn-blue" id="btnGuideRetryPush" style="font-size:13px; padding:11px 10px;">🔔 알림 권한 다시 확인</button>
-        <button type="button" class="btn btn-outline" id="btnCopyChromeNotif" style="font-size:13px; padding:11px 10px;">📋 크롬 설정 주소 복사</button>
+        <button type="button" class="btn btn-primary" data-close="phoneGuideModal" style="font-size:13px; padding:11px 10px;">확인했습니다</button>
       </div>
-      <button type="button" class="btn btn-primary" data-close="phoneGuideModal" style="padding:11px;">확인했습니다</button>
     </div>
   </div>
 </div>
@@ -2723,11 +2782,33 @@
   <div class="modal-sheet" style="max-height:94vh;">
     <div class="sheet-handle"></div>
     <div class="modal-head">
-      <h3 class="modal-title">✨ 조치 전·후 개선 사례</h3>
-      <button class="close-btn" data-close="beforeAfterModal">✕</button>
+      <h3 class="modal-title">✨ 조치 전·후 사진</h3>
+      <div class="export-btn-group">
+        <button type="button" class="mini-btn excel" id="btnExportBaExcel" style="display:none;">📊 엑셀</button>
+        <button type="button" class="mini-btn pdf" id="btnExportBaPdf" style="display:none;">📄 PDF</button>
+        <button class="close-btn" data-close="beforeAfterModal">✕</button>
+      </div>
     </div>
     <div class="modal-body">
-      <div class="filter-row" id="baFilterRow" style="margin-bottom:12px;">
+      <div class="period-mode-row" id="baPeriodModeRow">
+        <button type="button" class="chip active" data-ba-period="month">📅 월별 보기</button>
+        <button type="button" class="chip" data-ba-period="range">🗓️ 기간 설정</button>
+        <button type="button" class="chip" data-ba-period="all">전체 기간</button>
+      </div>
+
+      <div class="month-nav-bar" id="baMonthNavBar">
+        <button type="button" class="month-nav-btn" id="btnBaPrevMonth">◀ 이전달</button>
+        <div class="month-nav-label" id="baMonthLabel">2026년 12월</div>
+        <button type="button" class="month-nav-btn" id="btnBaNextMonth">다음달 ▶</button>
+      </div>
+
+      <div class="date-range-bar" id="baDateRangeBar">
+        <input type="date" id="baStartDate" aria-label="시작일" />
+        <span class="date-tilde">~</span>
+        <input type="date" id="baEndDate" aria-label="종료일" />
+      </div>
+
+      <div class="filter-row" id="baFilterRow" style="margin-bottom:10px;">
         <button class="chip active" data-ba="photos">📷 전·후 사진 비교</button>
         <button class="chip" data-ba="all_done">🟢 전체 처리 완료</button>
       </div>
@@ -2742,21 +2823,32 @@
   <div class="modal-sheet" style="max-height:94vh;">
     <div class="sheet-handle"></div>
     <div class="modal-head">
-      <h3 class="modal-title">📊 월간 안전 현황</h3>
-      <div style="display:flex; align-items:center; gap:6px;">
-        <button type="button" class="mini-btn primary" id="btnPrintMonthlyReport">🖨️ 보고서 인쇄/PDF</button>
+      <h3 class="modal-title">📊 안전 통계 자료</h3>
+      <div class="export-btn-group">
+        <button type="button" class="mini-btn excel" id="btnExportDashExcel" style="display:none;">📊 엑셀</button>
+        <button type="button" class="mini-btn pdf" id="btnPrintMonthlyReport" style="display:none;">📄 PDF</button>
         <button class="close-btn" data-close="dashboardModal">✕</button>
       </div>
     </div>
     <div class="modal-body">
-      <div class="month-nav-bar">
+      <div class="period-mode-row" id="dashPeriodModeRow">
+        <button type="button" class="chip active" data-dash-period="month">📅 월별 보기</button>
+        <button type="button" class="chip" data-dash-period="range">🗓️ 기간 설정</button>
+        <button type="button" class="chip" data-dash-period="all">전체 기간</button>
+      </div>
+
+      <div class="month-nav-bar" id="dashMonthNavBar">
         <button type="button" class="month-nav-btn" id="btnPrevMonth">◀ 이전달</button>
         <div class="month-nav-label" id="dashMonthLabel">2026년 12월</div>
         <button type="button" class="month-nav-btn" id="btnNextMonth">다음달 ▶</button>
       </div>
-      <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
-        <button type="button" class="chip" id="btnToggleAllPeriod">전체 기간 보기</button>
+
+      <div class="date-range-bar" id="dashDateRangeBar">
+        <input type="date" id="dashStartDate" aria-label="시작일" />
+        <span class="date-tilde">~</span>
+        <input type="date" id="dashEndDate" aria-label="종료일" />
       </div>
+
       <div id="dashboardBody"></div>
     </div>
   </div>
@@ -2842,10 +2934,19 @@
   const STORAGE_SEEN_ID = "ansu_last_seen_report_id";
   const STORAGE_SUB_REPORTS = "ansu_subscribed_reports";
 
+  const _initNow = new Date();
   let baFilterMode = "photos";
-  let dashYear = new Date().getFullYear();
-  let dashMonth = new Date().getMonth() + 1;
-  let dashAllPeriod = false;
+  let baPeriodMode = "month"; // "month" | "range" | "all"
+  let baYear = _initNow.getFullYear();
+  let baMonth = _initNow.getMonth() + 1;
+  let baStartDate = "";
+  let baEndDate = "";
+
+  let dashPeriodMode = "month"; // "month" | "range" | "all"
+  let dashYear = _initNow.getFullYear();
+  let dashMonth = _initNow.getMonth() + 1;
+  let dashStartDate = "";
+  let dashEndDate = "";
 
   let reports = [];
   let actionsByReport = {};
@@ -3378,15 +3479,7 @@
     }
   });
 
-  document.getElementById("btnCopyChromeNotif").addEventListener("click", async () => {
-    const target = "chrome://settings/content/notifications";
-    try {
-      await navigator.clipboard.writeText(target);
-      showToast("📋 복사 완료! Chrome 주소창에 붙여넣어 이동하세요.");
-    } catch (_) {
-      prompt("아래 주소를 복사해 Chrome 주소창에 붙여 넣으세요:", target);
-    }
-  });
+
 
   // ================================
   // 3-1B. ANONYMOUS REPORT STATUS PUSH SUBSCRIPTION
@@ -3743,7 +3836,14 @@
   function renderHeader() {
     const wrap = document.getElementById("headerActions");
     const staffBar = document.getElementById("staffBar");
-    const excelBtn = document.getElementById("btnExportExcel");
+    const staffExportBtns = [
+      document.getElementById("btnExportExcel"),
+      document.getElementById("btnExportListPdf"),
+      document.getElementById("btnExportBaExcel"),
+      document.getElementById("btnExportBaPdf"),
+      document.getElementById("btnExportDashExcel"),
+      document.getElementById("btnPrintMonthlyReport")
+    ].filter(Boolean);
     const pendingBanner = document.getElementById("pendingApprovalBanner");
 
     if (staff) {
@@ -3782,7 +3882,7 @@
       }
 
       staffBar.style.display = "flex";
-      excelBtn.style.display = "inline-flex";
+      staffExportBtns.forEach((b) => { b.style.display = "inline-flex"; });
       refreshPushButtonState();
     } else {
       wrap.innerHTML = `
@@ -3797,7 +3897,7 @@
       });
       staffBar.style.display = "none";
       pendingBanner.style.display = "none";
-      excelBtn.style.display = "none";
+      staffExportBtns.forEach((b) => { b.style.display = "none"; });
     }
   }
 
@@ -4682,6 +4782,99 @@
     }
   });
 
+  // 전체 목록 PDF 출력 (관리자/담당자 전용)
+  document.getElementById("btnExportListPdf").addEventListener("click", () => {
+    if (!staff) return;
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    const filtered = reports.filter((r) => {
+      if (fullFilterStatus !== "all" && r.status !== fullFilterStatus) return false;
+      if (fullFilterType !== "all" && r.type !== fullFilterType) return false;
+      if (q) {
+        const hay = `${r.place} ${r.detail} ${r.reporter || ""} ${r.contact || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      showToast("PDF로 출력할 접수 내역이 없습니다.");
+      return;
+    }
+
+    const todayStr = fmtDate(new Date().toISOString()).slice(0, 10);
+    const filterDesc = [
+      fullFilterStatus === "all" ? "전체 상태" : (STATUS_META[fullFilterStatus]?.label || fullFilterStatus),
+      fullFilterType === "all" ? "전체 유형" : (fullFilterType === "stop" ? "SAFETY CALL" : "안전 확성기"),
+      q ? `검색: ${q}` : ""
+    ].filter(Boolean).join(" · ");
+
+    const rowsHtml = filtered
+      .map((r, idx) => {
+        const st = STATUS_META[r.status] || STATUS_META.red;
+        const acts = actionsByReport[r.id] || [];
+        const actStr = acts.length
+          ? acts.map((a) => `[${fmtDate(a.created_at).slice(0, 10)} ${a.actor_name}] ${a.memo}`).join("<br/>")
+          : "-";
+        return `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td style="text-align:center;">${r.type === "stop" ? "작업중지" : "안전확성기"}</td>
+            <td style="text-align:center;">${esc(st.label)}</td>
+            <td><strong>${esc(r.place)}</strong><br/><span style="color:#475569;">${esc(r.detail || "-")}</span></td>
+            <td>${esc(r.reporter || "익명")}${r.is_private ? " (비공개)" : ""}${r.contact ? "<br/>" + esc(r.contact) : ""}</td>
+            <td style="text-align:center;">${fmtDate(r.created_at).slice(0, 10)}</td>
+            <td>${actStr}</td>
+          </tr>`;
+      })
+      .join("");
+
+    const docHtml = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>안전 수단(안수) 전체 접수 목록 (${todayStr})</title>
+  <style>
+    body { font-family: "Malgun Gothic", "Pretendard", sans-serif; color:#0f172a; margin:20px; line-height:1.45; }
+    .head { border-bottom:3px solid #0b1f3f; padding-bottom:10px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:flex-end; }
+    h1 { font-size:19px; margin:0 0 4px; color:#0b1f3f; }
+    .meta { font-size:11.5px; color:#475569; }
+    table { width:100%; border-collapse:collapse; font-size:11px; }
+    th, td { border:1px solid #cbd5e1; padding:6px 7px; vertical-align:top; word-break:break-word; }
+    th { background:#0b1f3f; color:#fff; }
+    .no-print { margin-bottom:12px; text-align:right; }
+    .pbtn { background:#0b1f3f; color:#fff; border:none; border-radius:8px; padding:8px 15px; font-weight:700; cursor:pointer; }
+    @media print { .no-print { display:none; } body { margin:8mm; } }
+  </style>
+</head>
+<body>
+  <div class="no-print"><button class="pbtn" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button></div>
+  <div class="head">
+    <div>
+      <h1>현장 안전 제보 · 작업 중지 접수 목록</h1>
+      <div class="meta">소속: 수도권철도차량정비단 · 조건: ${esc(filterDesc)} · 총 ${filtered.length}건</div>
+    </div>
+    <div class="meta">출력일: ${todayStr}</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:34px;">No</th>
+        <th style="width:66px;">유형</th>
+        <th style="width:58px;">상태</th>
+        <th>장소 및 세부 내용</th>
+        <th style="width:92px;">신고자/연락처</th>
+        <th style="width:70px;">접수일</th>
+        <th style="width:24%;">조치 이력</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body>
+</html>`;
+
+    openPrintableDocument(docHtml, `안수_전체접수목록_${todayStr.replace(/\./g, "")}.html`);
+  });
+
   // ================================
   // 9. ROLE REQUEST (PUBLIC APPLICATION)
   // ================================
@@ -5317,7 +5510,66 @@
 
 
   // ================================
-  // 10-1. BEFORE / AFTER IMPROVEMENT GALLERY (#4)
+  // 10-0. SHARED DATE & PRINT/PDF HELPERS
+  // ================================
+  function toLocalYmd(isoOrDate) {
+    const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+    if (Number.isNaN(d.getTime())) return "";
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function getMonthRangeYmd(year, month) {
+    const pad = (n) => String(n).padStart(2, "0");
+    const lastDay = new Date(year, month, 0).getDate();
+    return {
+      start: `${year}-${pad(month)}-01`,
+      end: `${year}-${pad(month)}-${pad(lastDay)}`
+    };
+  }
+
+  function matchesPeriod(iso, mode, year, month, startYmd, endYmd) {
+    if (mode === "all") return true;
+    if (!iso) return false;
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return false;
+    if (mode === "month") {
+      return d.getFullYear() === year && d.getMonth() + 1 === month;
+    }
+    const ymd = toLocalYmd(d);
+    if (startYmd && ymd < startYmd) return false;
+    if (endYmd && ymd > endYmd) return false;
+    return true;
+  }
+
+  function buildPeriodTitle(mode, year, month, startYmd, endYmd) {
+    if (mode === "all") return "전체 기간";
+    if (mode === "month") return `${year}년 ${month}월`;
+    if (startYmd && endYmd) return `${startYmd} ~ ${endYmd}`;
+    if (startYmd) return `${startYmd} 이후`;
+    if (endYmd) return `${endYmd} 이전`;
+    return "기간 지정";
+  }
+
+  function openPrintableDocument(docHtml, fallbackFilename) {
+    const win = window.open("", "_blank");
+    if (win) {
+      win.document.open();
+      win.document.write(docHtml);
+      win.document.close();
+      setTimeout(() => { try { win.print(); } catch (_) {} }, 400);
+    } else {
+      const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fallbackFilename;
+      a.click();
+      showToast("📄 PDF 출력용 문서가 다운로드되었습니다. 열어 인쇄/PDF로 저장하세요.");
+    }
+  }
+
+  // ================================
+  // 10-1. BEFORE / AFTER IMPROVEMENT GALLERY (#4: DEFAULT CURRENT MONTH + RANGE + EXCEL/PDF)
   // ================================
   function getBeforeAfterItems() {
     return reports
@@ -5326,36 +5578,54 @@
         const acts = actionsByReport[r.id] || [];
         const afterAct = [...acts].reverse().find((a) => a.photo_url);
         const lastAct = acts.length ? acts[acts.length - 1] : null;
+        const refDate = afterAct?.created_at || lastAct?.created_at || r.created_at;
         return {
           report: r,
           beforeUrl: photos[0] || null,
           afterUrl: afterAct?.photo_url || null,
           afterMemo: afterAct?.memo || lastAct?.memo || "",
           afterActor: afterAct?.actor_name || lastAct?.actor_name || "",
-          afterDate: afterAct?.created_at || lastAct?.created_at || null
+          afterDate: afterAct?.created_at || lastAct?.created_at || null,
+          refDate
         };
       })
       .filter((item) => {
         if (baFilterMode === "photos") {
-          return Boolean(item.beforeUrl && item.afterUrl);
+          if (!item.beforeUrl || !item.afterUrl) return false;
+        } else {
+          if (item.report.status !== "green") return false;
         }
-        return item.report.status === "green";
+        return matchesPeriod(item.refDate, baPeriodMode, baYear, baMonth, baStartDate, baEndDate);
       });
   }
 
+  function syncBaPeriodControls() {
+    document.querySelectorAll("#baPeriodModeRow .chip").forEach((b) => {
+      b.classList.toggle("active", b.dataset.baPeriod === baPeriodMode);
+    });
+    document.getElementById("baMonthNavBar").style.display = baPeriodMode === "month" ? "flex" : "none";
+    document.getElementById("baDateRangeBar").classList.toggle("show", baPeriodMode === "range");
+    document.getElementById("baMonthLabel").textContent = `${baYear}년 ${baMonth}월`;
+    document.getElementById("baStartDate").value = baStartDate;
+    document.getElementById("baEndDate").value = baEndDate;
+  }
+
   function renderBeforeAfterGallery() {
+    syncBaPeriodControls();
     const items = getBeforeAfterItems();
+    const periodLabel = buildPeriodTitle(baPeriodMode, baYear, baMonth, baStartDate, baEndDate);
+
     document.getElementById("baCountText").textContent =
       baFilterMode === "photos"
-        ? `전·후 사진 비교 사례 총 ${items.length}건`
-        : `전체 처리 완료 사례 총 ${items.length}건`;
+        ? `${periodLabel} · 전·후 사진 비교 ${items.length}건 (조치일 기준)`
+        : `${periodLabel} · 처리 완료 사례 ${items.length}건 (조치일 기준)`;
 
     const el = document.getElementById("baGalleryList");
     if (items.length === 0) {
       el.innerHTML =
         baFilterMode === "photos"
-          ? `<div class="empty-box">아직 접수 사진과 조치 사진이 모두 등록된 사례가 없습니다.<br/>담당자가 조치 등록 시 <strong>조치 사진</strong>을 첨부하면 이곳에 Before/After로 자동 정리됩니다.</div>`
-          : `<div class="empty-box">아직 처리 완료된 건이 없습니다.</div>`;
+          ? `<div class="empty-box"><strong>${esc(periodLabel)}</strong>에 등록된 조치 전·후 사진 사례가 없습니다.<br/>상단에서 다른 월이나 조회 기간을 선택해 보세요.</div>`
+          : `<div class="empty-box"><strong>${esc(periodLabel)}</strong>에 처리 완료된 사례가 없습니다.</div>`;
       return;
     }
 
@@ -5407,9 +5677,190 @@
     });
   }
 
+  function exportBeforeAfterExcel() {
+    if (!staff) return;
+    const items = getBeforeAfterItems();
+    if (items.length === 0) {
+      showToast("다운로드할 조치 전·후 사례가 없습니다.");
+      return;
+    }
+
+    const periodLabel = buildPeriodTitle(baPeriodMode, baYear, baMonth, baStartDate, baEndDate);
+    const rows = items.map((it, idx) => {
+      const r = it.report;
+      const st = STATUS_META[r.status] || STATUS_META.green;
+      return {
+        "번호": idx + 1,
+        "접수번호": r.id,
+        "유형": r.type === "stop" ? "SAFETY CALL(작업 중지)" : "안전 확성기",
+        "상태": st.label,
+        "장소": r.place,
+        "세부 내용": r.detail || "",
+        "접수 일시": fmtDate(r.created_at),
+        "조치 일시": it.afterDate ? fmtDate(it.afterDate) : "",
+        "조치 담당자": it.afterActor || "",
+        "조치 내용": it.afterMemo || "",
+        "조치 전 사진 링크": it.beforeUrl || "",
+        "조치 후 사진 링크": it.afterUrl || ""
+      };
+    });
+
+    const safePeriod = periodLabel.replace(/[^0-9a-zA-Z가-힣_-]+/g, "_");
+    const filename = `안전수단_조치전후사례_${safePeriod}`;
+
+    if (window.XLSX) {
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = [
+        { wch: 7 }, { wch: 10 }, { wch: 20 }, { wch: 11 }, { wch: 24 },
+        { wch: 32 }, { wch: 18 }, { wch: 18 }, { wch: 14 }, { wch: 36 },
+        { wch: 36 }, { wch: 36 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "조치전후사례");
+      XLSX.writeFile(wb, `${filename}.xlsx`);
+      showToast("📊 조치 전·후 사례 엑셀(.xlsx)을 다운로드했습니다.");
+    } else {
+      const headers = Object.keys(rows[0]);
+      const csvLines = [
+        headers.join(","),
+        ...rows.map((row) =>
+          headers.map((h) => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(",")
+        )
+      ];
+      const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${filename}.csv`;
+      a.click();
+      showToast("📊 조치 전·후 사례 CSV 파일을 다운로드했습니다.");
+    }
+  }
+
+  function exportBeforeAfterPdf() {
+    if (!staff) return;
+    const items = getBeforeAfterItems();
+    if (items.length === 0) {
+      showToast("PDF로 출력할 조치 전·후 사례가 없습니다.");
+      return;
+    }
+
+    const periodLabel = buildPeriodTitle(baPeriodMode, baYear, baMonth, baStartDate, baEndDate);
+    const todayStr = fmtDate(new Date().toISOString()).slice(0, 10);
+
+    const cardsHtml = items
+      .map((it, idx) => {
+        const r = it.report;
+        const st = STATUS_META[r.status] || STATUS_META.green;
+        const beforeBox = it.beforeUrl
+          ? `<div class="pbox"><div class="ptag before">조치 전 (Before)</div><img src="${esc(it.beforeUrl)}" alt="조치 전" /></div>`
+          : `<div class="pbox empty">조치 전 사진 없음</div>`;
+        const afterBox = it.afterUrl
+          ? `<div class="pbox"><div class="ptag after">조치 후 (After)</div><img src="${esc(it.afterUrl)}" alt="조치 후" /></div>`
+          : `<div class="pbox empty">조치 후 사진 없음</div>`;
+        return `
+          <div class="case">
+            <div class="chead">
+              <div><strong>#${idx + 1}. ${esc(r.place)}</strong> <span class="badge">${r.type === "stop" ? "작업중지" : "안전확성기"} · ${esc(st.label)}</span></div>
+              <div class="cdate">${fmtDate(r.created_at).slice(0, 10)} → ${it.afterDate ? fmtDate(it.afterDate).slice(0, 10) : "-"}</div>
+            </div>
+            <div class="pgrid">${beforeBox}${afterBox}</div>
+            <div class="cdesc">
+              <div><strong>제보 내용:</strong> ${esc(r.detail || "-")}</div>
+              <div><strong>조치 내용 (${esc(it.afterActor || "담당자")}):</strong> ${esc(it.afterMemo || "-")}</div>
+            </div>
+          </div>`;
+      })
+      .join("");
+
+    const docHtml = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>수도권철도차량정비단 조치 전·후 개선 사례 (${esc(periodLabel)})</title>
+  <style>
+    body { font-family: "Malgun Gothic", "Pretendard", sans-serif; color:#0f172a; margin:22px; line-height:1.48; }
+    .head { border-bottom:3px solid #0b1f3f; padding-bottom:10px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:flex-end; }
+    h1 { font-size:20px; margin:0 0 4px; color:#0b1f3f; }
+    .meta { font-size:12px; color:#475569; }
+    .case { border:1px solid #cbd5e1; border-radius:10px; padding:12px; margin-bottom:14px; page-break-inside:avoid; }
+    .chead { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; font-size:13.5px; }
+    .badge { font-size:11px; background:#eff6ff; color:#1d4ed8; padding:2px 7px; border-radius:999px; font-weight:700; margin-left:4px; }
+    .cdate { font-size:11.5px; color:#64748b; }
+    .pgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px; }
+    .pbox { border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; background:#f8fafc; }
+    .pbox.empty { display:flex; align-items:center; justify-content:center; height:170px; color:#94a3b8; font-size:12px; }
+    .pbox img { width:100%; height:180px; object-fit:cover; display:block; }
+    .ptag { font-size:11px; font-weight:800; padding:4px 8px; color:#fff; }
+    .ptag.before { background:#dc2626; }
+    .ptag.after { background:#16a34a; }
+    .cdesc { font-size:12px; background:#f8fafc; border-radius:7px; padding:8px 10px; }
+    .cdesc div + div { margin-top:4px; }
+    .no-print { margin-bottom:12px; text-align:right; }
+    .pbtn { background:#0b1f3f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-weight:700; cursor:pointer; }
+    @media print { .no-print { display:none; } body { margin:8mm; } }
+  </style>
+</head>
+<body>
+  <div class="no-print"><button class="pbtn" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button></div>
+  <div class="head">
+    <div>
+      <h1>현장 안전 조치 전·후(Before/After) 개선 사례</h1>
+      <div class="meta">소속: 수도권철도차량정비단 · 조회 기간: ${esc(periodLabel)} · 총 ${items.length}건</div>
+    </div>
+    <div class="meta">출력일: ${todayStr}</div>
+  </div>
+  ${cardsHtml}
+</body>
+</html>`;
+
+    const safePeriod = periodLabel.replace(/[^0-9a-zA-Z가-힣_-]+/g, "_");
+    openPrintableDocument(docHtml, `안수_조치전후사례_${safePeriod}.html`);
+  }
+
   document.getElementById("btnOpenBeforeAfter").addEventListener("click", () => {
+    const now = new Date();
+    baPeriodMode = "month";
+    baYear = now.getFullYear();
+    baMonth = now.getMonth() + 1;
+    const rng = getMonthRangeYmd(baYear, baMonth);
+    baStartDate = rng.start;
+    baEndDate = rng.end;
     renderBeforeAfterGallery();
     openModal("beforeAfterModal");
+  });
+
+  document.querySelectorAll("#baPeriodModeRow .chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      baPeriodMode = btn.dataset.baPeriod;
+      if (baPeriodMode === "range" && (!baStartDate || !baEndDate)) {
+        const rng = getMonthRangeYmd(baYear, baMonth);
+        baStartDate = rng.start;
+        baEndDate = rng.end;
+      }
+      renderBeforeAfterGallery();
+    });
+  });
+
+  document.getElementById("btnBaPrevMonth").addEventListener("click", () => {
+    baMonth -= 1;
+    if (baMonth < 1) { baMonth = 12; baYear -= 1; }
+    renderBeforeAfterGallery();
+  });
+
+  document.getElementById("btnBaNextMonth").addEventListener("click", () => {
+    baMonth += 1;
+    if (baMonth > 12) { baMonth = 1; baYear += 1; }
+    renderBeforeAfterGallery();
+  });
+
+  document.getElementById("baStartDate").addEventListener("change", (e) => {
+    baStartDate = e.target.value;
+    renderBeforeAfterGallery();
+  });
+
+  document.getElementById("baEndDate").addEventListener("change", (e) => {
+    baEndDate = e.target.value;
+    renderBeforeAfterGallery();
   });
 
   document.querySelectorAll("#baFilterRow .chip").forEach((btn) => {
@@ -5421,8 +5872,11 @@
     });
   });
 
+  document.getElementById("btnExportBaExcel").addEventListener("click", exportBeforeAfterExcel);
+  document.getElementById("btnExportBaPdf").addEventListener("click", exportBeforeAfterPdf);
+
   // ================================
-  // 10-2. MONTHLY SAFETY DASHBOARD & PRINT REPORT (#5)
+  // 10-2. MONTHLY SAFETY DASHBOARD & EXCEL / PDF REPORT (#5)
   // ================================
   function formatDurationMinutes(mins) {
     if (mins == null || Number.isNaN(mins)) return "-";
@@ -5439,11 +5893,9 @@
   }
 
   function computeDashboardStats() {
-    const filtered = reports.filter((r) => {
-      if (dashAllPeriod) return true;
-      const d = new Date(r.created_at);
-      return d.getFullYear() === dashYear && d.getMonth() + 1 === dashMonth;
-    });
+    const filtered = reports.filter((r) =>
+      matchesPeriod(r.created_at, dashPeriodMode, dashYear, dashMonth, dashStartDate, dashEndDate)
+    );
 
     const total = filtered.length;
     const red = filtered.filter((r) => r.status === "red").length;
@@ -5489,13 +5941,14 @@
       });
       trend.push({
         label: `${m}월`,
+        ym: `${y}년 ${m}월`,
         total: inM.length,
         done: inM.filter((r) => r.status === "green").length
       });
     }
 
     return {
-      periodTitle: dashAllPeriod ? "전체 기간" : `${dashYear}년 ${dashMonth}월`,
+      periodTitle: buildPeriodTitle(dashPeriodMode, dashYear, dashMonth, dashStartDate, dashEndDate),
       filtered,
       total,
       red,
@@ -5510,13 +5963,20 @@
     };
   }
 
+  function syncDashPeriodControls() {
+    document.querySelectorAll("#dashPeriodModeRow .chip").forEach((b) => {
+      b.classList.toggle("active", b.dataset.dashPeriod === dashPeriodMode);
+    });
+    document.getElementById("dashMonthNavBar").style.display = dashPeriodMode === "month" ? "flex" : "none";
+    document.getElementById("dashDateRangeBar").classList.toggle("show", dashPeriodMode === "range");
+    document.getElementById("dashMonthLabel").textContent = `${dashYear}년 ${dashMonth}월`;
+    document.getElementById("dashStartDate").value = dashStartDate;
+    document.getElementById("dashEndDate").value = dashEndDate;
+  }
+
   function renderDashboardModal() {
+    syncDashPeriodControls();
     const s = computeDashboardStats();
-    document.getElementById("dashMonthLabel").textContent = s.periodTitle;
-    document.getElementById("btnPrevMonth").disabled = dashAllPeriod;
-    document.getElementById("btnNextMonth").disabled = dashAllPeriod;
-    document.getElementById("btnToggleAllPeriod").classList.toggle("active", dashAllPeriod);
-    document.getElementById("btnToggleAllPeriod").textContent = dashAllPeriod ? "월별 보기로 전환" : "전체 기간 보기";
 
     const redPct = s.total ? (s.red / s.total) * 100 : 0;
     const yellowPct = s.total ? (s.yellow / s.total) * 100 : 0;
@@ -5611,7 +6071,95 @@
     `;
   }
 
+  function exportDashboardExcel() {
+    if (!staff) return;
+    const s = computeDashboardStats();
+    const safePeriod = s.periodTitle.replace(/[^0-9a-zA-Z가-힣_-]+/g, "_");
+    const filename = `안전수단_통계보고서_${safePeriod}`;
+
+    const summaryRows = [
+      { "항목": "대상 기간", "수치": s.periodTitle },
+      { "항목": "총 안전 접수 건수", "수치": `${s.total}건` },
+      { "항목": "안전 확성기", "수치": `${s.speakerCnt}건` },
+      { "항목": "SAFETY CALL(작업 중지)", "수치": `${s.stopCnt}건` },
+      { "항목": "접수 대기 (🔴)", "수치": `${s.red}건` },
+      { "항목": "조치 중 (🟡)", "수치": `${s.yellow}건` },
+      { "항목": "처리 완료 (🟢)", "수치": `${s.green}건` },
+      { "항목": "처리 완료율", "수치": `${s.completionRate}%` },
+      { "항목": "평균 조치 소요 시간", "수치": formatDurationMinutes(s.avgResolveMins) }
+    ];
+
+    const hotRows = s.hotspots.length
+      ? s.hotspots.map(([place, cnt], idx) => ({ "순위": `${idx + 1}위`, "장소/구역": place, "접수 건수": cnt }))
+      : [{ "순위": "-", "장소/구역": "해당 기간 접수 내역 없음", "접수 건수": 0 }];
+
+    const trendRows = s.trend.map((t) => ({
+      "월": t.ym,
+      "총 접수": t.total,
+      "처리 완료": t.done,
+      "완료율(%)": t.total ? Math.round((t.done / t.total) * 100) : 0
+    }));
+
+    const detailRows = s.filtered.map((r, idx) => {
+      const st = STATUS_META[r.status] || STATUS_META.red;
+      const acts = actionsByReport[r.id] || [];
+      const lastAct = acts.length ? acts[acts.length - 1] : null;
+      return {
+        "번호": idx + 1,
+        "접수번호": r.id,
+        "유형": r.type === "stop" ? "SAFETY CALL(작업 중지)" : "안전 확성기",
+        "상태": st.label,
+        "장소": r.place,
+        "세부 내용": r.detail || "",
+        "신고자": r.reporter || "익명",
+        "연락처": r.contact || "",
+        "접수 일시": fmtDate(r.created_at),
+        "최종 조치 내용": lastAct ? lastAct.memo : ""
+      };
+    });
+
+    if (window.XLSX) {
+      const wb = XLSX.utils.book_new();
+      const wsSum = XLSX.utils.json_to_sheet(summaryRows);
+      wsSum["!cols"] = [{ wch: 24 }, { wch: 24 }];
+      XLSX.utils.book_append_sheet(wb, wsSum, "통계요약");
+
+      const wsHot = XLSX.utils.json_to_sheet(hotRows);
+      wsHot["!cols"] = [{ wch: 8 }, { wch: 30 }, { wch: 12 }];
+      XLSX.utils.book_append_sheet(wb, wsHot, "다발구역TOP5");
+
+      const wsTrend = XLSX.utils.json_to_sheet(trendRows);
+      wsTrend["!cols"] = [{ wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 12 }];
+      XLSX.utils.book_append_sheet(wb, wsTrend, "최근6개월추이");
+
+      const wsDet = XLSX.utils.json_to_sheet(
+        detailRows.length ? detailRows : [{ "안내": "해당 기간 접수 내역이 없습니다." }]
+      );
+      wsDet["!cols"] = [
+        { wch: 7 }, { wch: 10 }, { wch: 20 }, { wch: 10 }, { wch: 24 },
+        { wch: 34 }, { wch: 12 }, { wch: 15 }, { wch: 18 }, { wch: 34 }
+      ];
+      XLSX.utils.book_append_sheet(wb, wsDet, "세부접수목록");
+
+      XLSX.writeFile(wb, `${filename}.xlsx`);
+      showToast("📊 통계 보고서 엑셀(.xlsx)을 다운로드했습니다.");
+    } else {
+      const headers = Object.keys(summaryRows[0]);
+      const csvLines = [
+        headers.join(","),
+        ...summaryRows.map((row) => headers.map((h) => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${filename}.csv`;
+      a.click();
+      showToast("📊 통계 요약 CSV 파일을 다운로드했습니다.");
+    }
+  }
+
   function printMonthlySafetyReport() {
+    if (!staff) return;
     const s = computeDashboardStats();
     const todayStr = fmtDate(new Date().toISOString()).slice(0, 10);
 
@@ -5698,46 +6246,57 @@
 </body>
 </html>`;
 
-    const win = window.open("", "_blank");
-    if (win) {
-      win.document.open();
-      win.document.write(reportHtml);
-      win.document.close();
-      setTimeout(() => { try { win.print(); } catch (_) {} }, 350);
-    } else {
-      const blob = new Blob([reportHtml], { type: "text/html;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `안수_안전보고서_${s.periodTitle.replace(/\s+/g, "_")}.html`;
-      a.click();
-      showToast("📄 보고서 파일이 다운로드되었습니다. 열어 인쇄/PDF로 저장하세요.");
-    }
+    const safePeriod = s.periodTitle.replace(/[^0-9a-zA-Z가-힣_-]+/g, "_");
+    openPrintableDocument(reportHtml, `안수_안전통계보고서_${safePeriod}.html`);
   }
 
   document.getElementById("btnOpenDashboard").addEventListener("click", () => {
+    const now = new Date();
+    dashPeriodMode = "month";
+    dashYear = now.getFullYear();
+    dashMonth = now.getMonth() + 1;
+    const rng = getMonthRangeYmd(dashYear, dashMonth);
+    dashStartDate = rng.start;
+    dashEndDate = rng.end;
     renderDashboardModal();
     openModal("dashboardModal");
   });
 
+  document.querySelectorAll("#dashPeriodModeRow .chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      dashPeriodMode = btn.dataset.dashPeriod;
+      if (dashPeriodMode === "range" && (!dashStartDate || !dashEndDate)) {
+        const rng = getMonthRangeYmd(dashYear, dashMonth);
+        dashStartDate = rng.start;
+        dashEndDate = rng.end;
+      }
+      renderDashboardModal();
+    });
+  });
+
   document.getElementById("btnPrevMonth").addEventListener("click", () => {
-    if (dashAllPeriod) return;
     dashMonth -= 1;
     if (dashMonth < 1) { dashMonth = 12; dashYear -= 1; }
     renderDashboardModal();
   });
 
   document.getElementById("btnNextMonth").addEventListener("click", () => {
-    if (dashAllPeriod) return;
     dashMonth += 1;
     if (dashMonth > 12) { dashMonth = 1; dashYear += 1; }
     renderDashboardModal();
   });
 
-  document.getElementById("btnToggleAllPeriod").addEventListener("click", () => {
-    dashAllPeriod = !dashAllPeriod;
+  document.getElementById("dashStartDate").addEventListener("change", (e) => {
+    dashStartDate = e.target.value;
     renderDashboardModal();
   });
 
+  document.getElementById("dashEndDate").addEventListener("change", (e) => {
+    dashEndDate = e.target.value;
+    renderDashboardModal();
+  });
+
+  document.getElementById("btnExportDashExcel").addEventListener("click", exportDashboardExcel);
   document.getElementById("btnPrintMonthlyReport").addEventListener("click", printMonthlySafetyReport);
 
   // ================================
