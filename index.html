@@ -701,26 +701,29 @@
     }
 
     .type-badge {
-      font-size: 11.5px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 2px 6px;
+      padding: 2.5px 6px;
       border-radius: 7px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 2px;
       line-height: 1.2;
       flex-shrink: 0;
       white-space: nowrap;
+      letter-spacing: -0.02em;
     }
 
     .type-badge.speaker { background: #eff6ff; color: #1d4ed8; }
     .type-badge.stop { background: #fef2f2; color: #dc2626; }
 
     .status-badge {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 2.5px 6.5px;
+      padding: 2.5px 6px;
       border-radius: 7px;
+      line-height: 1.2;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -734,12 +737,12 @@
       font-weight: 800;
       padding: 2.5px 6px;
       border-radius: 7px;
+      line-height: 1.2;
       background: #fee500;
       color: #191919;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 2px;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -749,13 +752,29 @@
       background: #fff5f5;
       color: #dc2626;
       font-family: inherit;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 2.5px 7px;
+      padding: 2px 5.5px;
       border-radius: 7px;
+      line-height: 1.2;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    @media (max-width: 375px) {
+      .card-top { gap: 3px; }
+      .type-badge, .status-badge, .map-chip {
+        font-size: 9.5px;
+        padding: 2px 5px;
+      }
+      .card-del-btn {
+        font-size: 10.5px;
+        padding: 2px 4.5px;
+      }
     }
 
     .card-mid {
@@ -4003,11 +4022,11 @@
     const photos = getReportPhotos(r);
 
     const mapChipHtml = hasValidGps(r)
-      ? `<a href="${buildKakaoMapUrl(r.gps_lat, r.gps_lng, r.place)}" target="_blank" rel="noopener noreferrer" class="map-chip" data-map-link="1">📍 카카오맵</a>`
+      ? `<a href="${buildKakaoMapUrl(r.gps_lat, r.gps_lng, r.place)}" target="_blank" rel="noopener noreferrer" class="map-chip" data-map-link="1">카카오맵</a>`
       : "";
 
     const adminDelHtml = isSysAdmin()
-      ? `<button type="button" class="card-del-btn" data-delete-id="${r.id}">🗑️ 삭제</button>`
+      ? `<button type="button" class="card-del-btn" data-delete-id="${r.id}" title="삭제" aria-label="삭제">🗑️</button>`
       : "";
 
     const thumbHtml = photos.length > 0
@@ -4026,8 +4045,8 @@
         </div>
         <div class="card-body">
           <div class="card-top">
-            <span class="type-badge ${r.type}" title="${isStop ? "SAFETY CALL (작업 중지)" : "안전 확성기"}" aria-label="${isStop ? "SAFETY CALL" : "안전 확성기"}">${isStop ? "🛑" : "📢"}</span>
-            <span class="status-badge ${r.status}">${st.emoji} ${st.label}</span>
+            <span class="type-badge ${r.type}">${isStop ? "🛑 SAFETY CALL" : "📢 안전 확성기"}</span>
+            <span class="status-badge ${r.status}">${st.label}</span>
             ${mapChipHtml}
             ${adminDelHtml}
           </div>
@@ -4419,7 +4438,7 @@
 
     document.getElementById("detailTitle").innerHTML = `
       <span>${isStop ? "🛑 SAFETY CALL" : "📢 안전 확성기"}</span>
-      <span class="status-badge ${r.status}">${st.emoji} ${st.label}</span>
+      <span class="status-badge ${r.status}">${st.label}</span>
     `;
 
     // 조치 전·후(Before/After) 사진 자동 추출
@@ -6056,7 +6075,7 @@
         return `
           <article class="ba-feed-card" data-ba-report-id="${r.id}">
             <div class="ba-feed-meta">
-              <span class="status-badge ${r.status}">${st.emoji} ${st.label}</span>
+              <span class="status-badge ${r.status}">${st.label}</span>
               <span>${fmtDate(r.created_at).slice(0, 10)} → ${it.afterDate ? fmtDate(it.afterDate).slice(0, 10) : "-"}</span>
             </div>
             <div class="ba-feed-place">${esc(r.place)}</div>
