@@ -1,5 +1,5 @@
-const CACHE_NAME = "ansoo-v6";
-const APP_URL = "https://ryuroot.github.io/AnSoo/";
+const CACHE_NAME = "Ansoo-v8";
+const APP_URL = "https://ryuroot.github.io/Ansoo/";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
