@@ -13,8 +13,9 @@
   <link rel="apple-touch-icon" href="./icon-192.png?v=2" />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <!-- Supabase & SheetJS (Excel Export) -->
+  <!-- Supabase, ExcelJS (Image Excel Export) & SheetJS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="./config.js"></script>
 
@@ -1339,6 +1340,45 @@
       border-color: var(--navy);
     }
 
+    /* 전체 목록 상태 필터 4개 버튼 한 줄 정렬 */
+    .filter-row.status-row-4 {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 4px;
+    }
+
+    .filter-row.status-row-4 .chip {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      padding: 6px 5px;
+      letter-spacing: -0.035em;
+    }
+
+    .chip-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .chip-dot.red { background: #ef4444; }
+    .chip-dot.yellow { background: #f59e0b; }
+    .chip-dot.green { background: #22c55e; }
+
+    @media (max-width: 375px) {
+      .filter-row.status-row-4 .chip {
+        font-size: 10px;
+        padding: 6px 3px;
+        gap: 2.5px;
+      }
+      .chip-dot { width: 5.5px; height: 5.5px; }
+    }
+
     /* Settings Tabs & Role Picker Cards */
     .tab-row {
       display: grid;
@@ -2554,11 +2594,11 @@
 
       <input type="search" id="searchInput" class="input" placeholder="🔍 장소, 세부 내용, 신고자 검색..." style="margin-bottom:11px;" />
 
-      <div class="filter-row" id="statusFilterRow">
+      <div class="filter-row status-row-4" id="statusFilterRow">
         <button class="chip active" data-st="all">전체 상태</button>
-        <button class="chip" data-st="red">🔴 접수 대기</button>
-        <button class="chip" data-st="yellow">🟡 조치 중</button>
-        <button class="chip" data-st="green">🟢 처리 완료</button>
+        <button class="chip" data-st="red"><span class="chip-dot red"></span>접수 대기</button>
+        <button class="chip" data-st="yellow"><span class="chip-dot yellow"></span>조치 중</button>
+        <button class="chip" data-st="green"><span class="chip-dot green"></span>처리 완료</button>
       </div>
 
       <div class="filter-row" id="typeFilterRow">
@@ -4714,17 +4754,135 @@
     });
   });
 
-  document.getElementById("btnExportExcel").addEventListener("click", () => {
+  // ================================
+  // 8-1. EXCEL IMAGE EMBEDDING HELPERS (BEFORE / AFTER PHOTOS)
+  // ================================
+  function getFilteredFullListReports() {
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    return reports.filter((r) => {
+      if (fullFilterStatus !== "all" && r.status !== fullFilterStatus) return false;
+      if (fullFilterType !== "all" && r.type !== fullFilterType) return false;
+      if (q) {
+        const visibleReporter = (!r.is_private || staff) ? (r.reporter || "") : "";
+        const visibleContact = (!r.is_private || staff) ? (r.contact || "") : "";
+        const hay = `${r.place} ${r.detail} ${visibleReporter} ${visibleContact}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function getAfterActionWithPhoto(reportId) {
+    const acts = actionsByReport[reportId] || [];
+    return [...acts].reverse().find((a) => a.photo_url) || null;
+  }
+
+  async function fetchThumbnailForExcel(url, maxW = 240, maxH = 180) {
+    if (!url) return null;
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      const res = await fetch(url, { mode: "cors", signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      const blob = await res.blob();
+
+      return await new Promise((resolve) => {
+        const objUrl = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let w = img.naturalWidth || img.width || maxW;
+            let h = img.naturalHeight || img.height || maxH;
+            const scale = Math.min(maxW / w, maxH / h, 1);
+            w = Math.max(1, Math.round(w * scale));
+            h = Math.max(1, Math.round(h * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+            URL.revokeObjectURL(objUrl);
+            resolve({
+              base64: dataUrl.split(",")[1],
+              width: w,
+              height: h
+            });
+          } catch (_) {
+            URL.revokeObjectURL(objUrl);
+            resolve(null);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objUrl);
+          resolve(null);
+        };
+        img.src = objUrl;
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function fetchImagesInBatches(urlList, onProgress) {
+    const uniqueUrls = Array.from(new Set(urlList.filter(Boolean)));
+    const cache = {};
+    let done = 0;
+    const total = uniqueUrls.length;
+    const batchSize = 5;
+
+    for (let i = 0; i < uniqueUrls.length; i += batchSize) {
+      const slice = uniqueUrls.slice(i, i + batchSize);
+      const results = await Promise.all(slice.map((u) => fetchThumbnailForExcel(u)));
+      slice.forEach((u, idx) => {
+        if (results[idx]) cache[u] = results[idx];
+        done += 1;
+      });
+      if (onProgress) onProgress(done, total);
+    }
+    return cache;
+  }
+
+  function fitBox(imgW, imgH, boxW = 122, boxH = 86) {
+    const ratio = Math.min(boxW / imgW, boxH / imgH);
+    return {
+      width: Math.max(24, Math.round(imgW * ratio)),
+      height: Math.max(24, Math.round(imgH * ratio))
+    };
+  }
+
+  function triggerBlobDownload(blob, filename) {
+    const a = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  document.getElementById("btnExportExcel").addEventListener("click", async () => {
     if (!staff) return;
-    if (reports.length === 0) {
+    const targetReports = getFilteredFullListReports();
+    if (targetReports.length === 0) {
       showToast("다운로드할 접수 내역이 없습니다.");
       return;
     }
 
-    const rows = reports.map((r) => {
+    const today = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const filename = `안전수단_접수목록_${today}`;
+
+    const prepared = targetReports.map((r) => {
       const st = STATUS_META[r.status] || STATUS_META.red;
       const acts = actionsByReport[r.id] || [];
       const photos = getReportPhotos(r);
+      const beforeUrl = photos[0] || "";
+      const afterAct = getAfterActionWithPhoto(r.id);
+      const afterUrl = afterAct?.photo_url || "";
       const actSummary = acts
         .map((a) => {
           const f = STATUS_META[a.from_status]?.label || a.from_status;
@@ -4734,9 +4892,170 @@
         .join("\n");
 
       return {
+        r,
+        st,
+        photos,
+        beforeUrl,
+        afterUrl,
+        actSummary
+      };
+    });
+
+    // ExcelJS로 전·후 사진이 실제 셀에 삽입된 .xlsx 생성
+    if (window.ExcelJS) {
+      setLoading(true, "전·후 사진 불러오는 중...");
+      try {
+        const allUrls = [];
+        prepared.forEach((p) => {
+          if (p.beforeUrl) allUrls.push(p.beforeUrl);
+          if (p.afterUrl) allUrls.push(p.afterUrl);
+        });
+
+        const imgCache = await fetchImagesInBatches(allUrls, (done, total) => {
+          setLoading(true, `전·후 사진 포함 엑셀 생성 중 (${done}/${total})...`);
+        });
+
+        setLoading(true, "엑셀 파일 정리 중...");
+        const wb = new window.ExcelJS.Workbook();
+        wb.creator = "안전 수단(안수)";
+        wb.created = new Date();
+
+        const ws = wb.addWorksheet("접수목록", {
+          views: [{ state: "frozen", ySplit: 1 }]
+        });
+
+        ws.columns = [
+          { header: "접수번호", key: "id", width: 9 },
+          { header: "유형", key: "type", width: 19 },
+          { header: "신호등 상태", key: "status", width: 11 },
+          { header: "장소", key: "place", width: 22 },
+          { header: "세부 내용", key: "detail", width: 30 },
+          { header: "조치 전 사진", key: "beforePhoto", width: 20 },
+          { header: "조치 후 사진", key: "afterPhoto", width: 20 },
+          { header: "단계별 조치 이력", key: "actions", width: 36 },
+          { header: "신고자", key: "reporter", width: 12 },
+          { header: "연락처", key: "contact", width: 15 },
+          { header: "공개 여부", key: "priv", width: 9 },
+          { header: "접수 일시", key: "createdAt", width: 17 },
+          { header: "GPS 좌표", key: "gps", width: 20 },
+          { header: "카카오맵 링크", key: "map", width: 32 },
+          { header: "댓글 수", key: "comments", width: 8 },
+          { header: "조치 전 사진 링크", key: "beforeLink", width: 32 },
+          { header: "조치 후 사진 링크", key: "afterLink", width: 32 }
+        ];
+
+        const headerRow = ws.getRow(1);
+        headerRow.height = 26;
+        headerRow.eachCell((cell) => {
+          cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10.5 };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0B1F3F" } };
+          cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+          cell.border = {
+            top: { style: "thin", color: { argb: "FF0B1F3F" } },
+            left: { style: "thin", color: { argb: "FF334155" } },
+            bottom: { style: "thin", color: { argb: "FF0B1F3F" } },
+            right: { style: "thin", color: { argb: "FF334155" } }
+          };
+        });
+
+        const imgIdCache = {};
+        const getWbImageId = (url) => {
+          if (!url || !imgCache[url]) return null;
+          if (imgIdCache[url] == null) {
+            imgIdCache[url] = wb.addImage({
+              base64: imgCache[url].base64,
+              extension: "jpeg"
+            });
+          }
+          return imgIdCache[url];
+        };
+
+        prepared.forEach((p, idx) => {
+          const r = p.r;
+          const bImg = p.beforeUrl ? imgCache[p.beforeUrl] : null;
+          const aImg = p.afterUrl ? imgCache[p.afterUrl] : null;
+
+          const row = ws.addRow({
+            id: r.id,
+            type: r.type === "stop" ? "SAFETY CALL(작업 중지)" : "안전 확성기",
+            status: p.st.label,
+            place: r.place,
+            detail: r.detail || "",
+            beforePhoto: bImg ? "" : (p.beforeUrl ? "링크 참조" : "-"),
+            afterPhoto: aImg ? "" : (p.afterUrl ? "링크 참조" : "-"),
+            actions: p.actSummary || "-",
+            reporter: r.reporter || "익명",
+            contact: r.contact || "",
+            priv: r.is_private ? "비공개" : "공개",
+            createdAt: fmtDate(r.created_at),
+            gps: hasValidGps(r) ? `${r.gps_lat}, ${r.gps_lng}` : "",
+            map: hasValidGps(r) ? buildKakaoMapUrl(r.gps_lat, r.gps_lng, r.place) : "",
+            comments: (commentsByReport[r.id] || []).length,
+            beforeLink: p.photos.join("\n"),
+            afterLink: p.afterUrl || ""
+          });
+
+          const hasImg = Boolean(bImg || aImg);
+          row.height = hasImg ? 78 : 26;
+
+          row.eachCell((cell, colNumber) => {
+            cell.font = { size: 10, color: { argb: "FF0F172A" } };
+            const isCenter = [1, 2, 3, 6, 7, 9, 11, 12, 15].includes(colNumber);
+            cell.alignment = {
+              vertical: "middle",
+              horizontal: isCenter ? "center" : "left",
+              wrapText: true
+            };
+            cell.border = {
+              top: { style: "thin", color: { argb: "FFD5DCE6" } },
+              left: { style: "thin", color: { argb: "FFD5DCE6" } },
+              bottom: { style: "thin", color: { argb: "FFD5DCE6" } },
+              right: { style: "thin", color: { argb: "FFD5DCE6" } }
+            };
+          });
+
+          const row0 = idx + 1; // 0-based row index (row 0 is header)
+          if (bImg) {
+            const imgId = getWbImageId(p.beforeUrl);
+            const dim = fitBox(bImg.width, bImg.height, 126, 92);
+            ws.addImage(imgId, {
+              tl: { col: 5 + 0.06, row: row0 + 0.06 },
+              ext: dim,
+              editAs: "oneCell"
+            });
+          }
+          if (aImg) {
+            const imgId = getWbImageId(p.afterUrl);
+            const dim = fitBox(aImg.width, aImg.height, 126, 92);
+            ws.addImage(imgId, {
+              tl: { col: 6 + 0.06, row: row0 + 0.06 },
+              ext: dim,
+              editAs: "oneCell"
+            });
+          }
+        });
+
+        const buf = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buf], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        triggerBlobDownload(blob, `${filename}.xlsx`);
+        showToast(`📊 전·후 사진 포함 엑셀(.xlsx)을 다운로드했습니다 (${prepared.length}건).`);
+        return;
+      } catch (err) {
+        console.error("ExcelJS export failed, falling back to SheetJS:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // Fallback: SheetJS / CSV
+    const rows = prepared.map((p) => {
+      const r = p.r;
+      return {
         "접수번호": r.id,
         "유형": r.type === "stop" ? "SAFETY CALL(작업 중지)" : "안전 확성기",
-        "신호등 상태": st.label,
+        "신호등 상태": p.st.label,
         "장소": r.place,
         "GPS 좌표": hasValidGps(r) ? `${r.gps_lat}, ${r.gps_lng}` : "",
         "카카오맵 링크": hasValidGps(r) ? buildKakaoMapUrl(r.gps_lat, r.gps_lng, r.place) : "",
@@ -4745,21 +5064,19 @@
         "연락처": r.contact || "",
         "세부 내용": r.detail || "",
         "접수 일시": fmtDate(r.created_at),
-        "단계별 조치 이력": actSummary,
+        "단계별 조치 이력": p.actSummary,
         "댓글 수": (commentsByReport[r.id] || []).length,
-        "현장 사진 링크": photos.join("\n")
+        "조치 전 사진 링크": p.photos.join("\n"),
+        "조치 후 사진 링크": p.afterUrl || ""
       };
     });
-
-    const today = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-    const filename = `안전수단_접수목록_${today}`;
 
     if (window.XLSX) {
       const ws = XLSX.utils.json_to_sheet(rows);
       ws["!cols"] = [
         { wch: 10 }, { wch: 22 }, { wch: 12 }, { wch: 26 },
         { wch: 22 }, { wch: 38 }, { wch: 10 }, { wch: 12 }, { wch: 16 },
-        { wch: 36 }, { wch: 18 }, { wch: 44 }, { wch: 9 }, { wch: 38 }
+        { wch: 36 }, { wch: 18 }, { wch: 44 }, { wch: 9 }, { wch: 38 }, { wch: 38 }
       ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "접수목록");
@@ -4774,33 +5091,22 @@
         )
       ];
       const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${filename}.csv`;
-      a.click();
+      triggerBlobDownload(blob, `${filename}.csv`);
       showToast("📊 CSV 엑셀 파일을 다운로드했습니다.");
     }
   });
 
-  // 전체 목록 PDF 출력 (관리자/담당자 전용)
+  // 전체 목록 PDF 출력 (관리자/담당자 전용 · 조치 전/후 사진 포함 A4 가로)
   document.getElementById("btnExportListPdf").addEventListener("click", () => {
     if (!staff) return;
-    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-    const filtered = reports.filter((r) => {
-      if (fullFilterStatus !== "all" && r.status !== fullFilterStatus) return false;
-      if (fullFilterType !== "all" && r.type !== fullFilterType) return false;
-      if (q) {
-        const hay = `${r.place} ${r.detail} ${r.reporter || ""} ${r.contact || ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    const filtered = getFilteredFullListReports();
 
     if (filtered.length === 0) {
       showToast("PDF로 출력할 접수 내역이 없습니다.");
       return;
     }
 
+    const q = (document.getElementById("searchInput").value || "").trim();
     const todayStr = fmtDate(new Date().toISOString()).slice(0, 10);
     const filterDesc = [
       fullFilterStatus === "all" ? "전체 상태" : (STATUS_META[fullFilterStatus]?.label || fullFilterStatus),
@@ -4812,15 +5118,29 @@
       .map((r, idx) => {
         const st = STATUS_META[r.status] || STATUS_META.red;
         const acts = actionsByReport[r.id] || [];
+        const photos = getReportPhotos(r);
+        const beforeUrl = photos[0] || "";
+        const afterAct = getAfterActionWithPhoto(r.id);
+        const afterUrl = afterAct?.photo_url || "";
         const actStr = acts.length
-          ? acts.map((a) => `[${fmtDate(a.created_at).slice(0, 10)} ${a.actor_name}] ${a.memo}`).join("<br/>")
+          ? acts.map((a) => `[${fmtDate(a.created_at).slice(0, 10)} ${esc(a.actor_name)}] ${esc(a.memo)}`).join("<br/>")
           : "-";
+
+        const beforeHtml = beforeUrl
+          ? `<div class="pthumb"><span class="ptag before">전</span><img src="${esc(beforeUrl)}" alt="조치 전" /></div>`
+          : `<div class="pthumb empty">전<br/>없음</div>`;
+
+        const afterHtml = afterUrl
+          ? `<div class="pthumb"><span class="ptag after">후</span><img src="${esc(afterUrl)}" alt="조치 후" /></div>`
+          : `<div class="pthumb empty">후<br/>미등록</div>`;
+
         return `
           <tr>
             <td style="text-align:center;">${idx + 1}</td>
             <td style="text-align:center;">${r.type === "stop" ? "작업중지" : "안전확성기"}</td>
             <td style="text-align:center;">${esc(st.label)}</td>
             <td><strong>${esc(r.place)}</strong><br/><span style="color:#475569;">${esc(r.detail || "-")}</span></td>
+            <td><div class="ba-cell">${beforeHtml}${afterHtml}</div></td>
             <td>${esc(r.reporter || "익명")}${r.is_private ? " (비공개)" : ""}${r.contact ? "<br/>" + esc(r.contact) : ""}</td>
             <td style="text-align:center;">${fmtDate(r.created_at).slice(0, 10)}</td>
             <td>${actStr}</td>
@@ -4834,23 +5154,32 @@
   <meta charset="UTF-8" />
   <title>안전 수단(안수) 전체 접수 목록 (${todayStr})</title>
   <style>
-    body { font-family: "Malgun Gothic", "Pretendard", sans-serif; color:#0f172a; margin:20px; line-height:1.45; }
-    .head { border-bottom:3px solid #0b1f3f; padding-bottom:10px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:flex-end; }
+    @page { size: A4 landscape; margin: 10mm; }
+    body { font-family: "Malgun Gothic", "Pretendard", sans-serif; color:#0f172a; margin:16px; line-height:1.42; }
+    .head { border-bottom:3px solid #0b1f3f; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:flex-end; }
     h1 { font-size:19px; margin:0 0 4px; color:#0b1f3f; }
     .meta { font-size:11.5px; color:#475569; }
-    table { width:100%; border-collapse:collapse; font-size:11px; }
-    th, td { border:1px solid #cbd5e1; padding:6px 7px; vertical-align:top; word-break:break-word; }
+    table { width:100%; border-collapse:collapse; font-size:10.5px; }
+    tr { page-break-inside: avoid; }
+    th, td { border:1px solid #cbd5e1; padding:6px; vertical-align:middle; word-break:break-word; }
     th { background:#0b1f3f; color:#fff; }
+    .ba-cell { display:grid; grid-template-columns:1fr 1fr; gap:5px; width:176px; margin:0 auto; }
+    .pthumb { position:relative; width:85px; height:64px; border:1px solid #cbd5e1; border-radius:6px; overflow:hidden; background:#f8fafc; }
+    .pthumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .pthumb.empty { display:flex; align-items:center; justify-content:center; text-align:center; font-size:9.5px; color:#94a3b8; line-height:1.25; }
+    .ptag { position:absolute; top:2px; left:2px; font-size:9px; font-weight:800; padding:1px 5px; border-radius:4px; color:#fff; }
+    .ptag.before { background:rgba(220,38,38,0.92); }
+    .ptag.after { background:rgba(22,163,74,0.92); }
     .no-print { margin-bottom:12px; text-align:right; }
     .pbtn { background:#0b1f3f; color:#fff; border:none; border-radius:8px; padding:8px 15px; font-weight:700; cursor:pointer; }
-    @media print { .no-print { display:none; } body { margin:8mm; } }
+    @media print { .no-print { display:none; } body { margin:0; } }
   </style>
 </head>
 <body>
   <div class="no-print"><button class="pbtn" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button></div>
   <div class="head">
     <div>
-      <h1>현장 안전 제보 · 작업 중지 접수 목록</h1>
+      <h1>현장 안전 제보 · 작업 중지 접수 목록 (조치 전·후 사진 포함)</h1>
       <div class="meta">소속: 수도권철도차량정비단 · 조건: ${esc(filterDesc)} · 총 ${filtered.length}건</div>
     </div>
     <div class="meta">출력일: ${todayStr}</div>
@@ -4858,13 +5187,14 @@
   <table>
     <thead>
       <tr>
-        <th style="width:34px;">No</th>
-        <th style="width:66px;">유형</th>
-        <th style="width:58px;">상태</th>
+        <th style="width:30px;">No</th>
+        <th style="width:62px;">유형</th>
+        <th style="width:54px;">상태</th>
         <th>장소 및 세부 내용</th>
-        <th style="width:92px;">신고자/연락처</th>
-        <th style="width:70px;">접수일</th>
-        <th style="width:24%;">조치 이력</th>
+        <th style="width:186px;">조치 전 · 후 사진</th>
+        <th style="width:88px;">신고자/연락처</th>
+        <th style="width:68px;">접수일</th>
+        <th style="width:20%;">조치 이력</th>
       </tr>
     </thead>
     <tbody>${rowsHtml}</tbody>
@@ -5557,13 +5887,40 @@
       win.document.open();
       win.document.write(docHtml);
       win.document.close();
-      setTimeout(() => { try { win.print(); } catch (_) {} }, 400);
+
+      // PDF에 전·후 사진이 빠지지 않도록 모든 이미지 로딩이 끝난 뒤 인쇄 창 호출 (최대 3.5초 대기)
+      const triggerPrint = () => {
+        try { win.focus(); win.print(); } catch (_) {}
+      };
+      setTimeout(() => {
+        try {
+          const imgs = Array.from(win.document.images || []);
+          if (imgs.length === 0) {
+            triggerPrint();
+            return;
+          }
+          let printed = false;
+          const finish = () => {
+            if (printed) return;
+            printed = true;
+            setTimeout(triggerPrint, 180);
+          };
+          const waiters = imgs.map((img) => {
+            if (img.complete) return Promise.resolve();
+            return new Promise((res) => {
+              img.addEventListener("load", res, { once: true });
+              img.addEventListener("error", res, { once: true });
+            });
+          });
+          Promise.all(waiters).then(finish);
+          setTimeout(finish, 3500);
+        } catch (_) {
+          triggerPrint();
+        }
+      }, 250);
     } else {
       const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = fallbackFilename;
-      a.click();
+      triggerBlobDownload(blob, fallbackFilename);
       showToast("📄 PDF 출력용 문서가 다운로드되었습니다. 열어 인쇄/PDF로 저장하세요.");
     }
   }
@@ -5677,7 +6034,7 @@
     });
   }
 
-  function exportBeforeAfterExcel() {
+  async function exportBeforeAfterExcel() {
     if (!staff) return;
     const items = getBeforeAfterItems();
     if (items.length === 0) {
@@ -5686,6 +6043,143 @@
     }
 
     const periodLabel = buildPeriodTitle(baPeriodMode, baYear, baMonth, baStartDate, baEndDate);
+    const safePeriod = periodLabel.replace(/[^0-9a-zA-Z가-힣_-]+/g, "_");
+    const filename = `안전수단_조치전후사례_${safePeriod}`;
+
+    if (window.ExcelJS) {
+      setLoading(true, "조치 전·후 사진 불러오는 중...");
+      try {
+        const urls = [];
+        items.forEach((it) => {
+          if (it.beforeUrl) urls.push(it.beforeUrl);
+          if (it.afterUrl) urls.push(it.afterUrl);
+        });
+        const imgCache = await fetchImagesInBatches(urls, (done, total) => {
+          setLoading(true, `전·후 사진 포함 엑셀 생성 중 (${done}/${total})...`);
+        });
+
+        setLoading(true, "엑셀 파일 정리 중...");
+        const wb = new window.ExcelJS.Workbook();
+        const ws = wb.addWorksheet("조치전후사례", {
+          views: [{ state: "frozen", ySplit: 1 }]
+        });
+
+        ws.columns = [
+          { header: "번호", key: "no", width: 7 },
+          { header: "접수번호", key: "id", width: 9 },
+          { header: "유형", key: "type", width: 19 },
+          { header: "상태", key: "status", width: 11 },
+          { header: "장소", key: "place", width: 22 },
+          { header: "제보 내용", key: "detail", width: 28 },
+          { header: "조치 전 사진", key: "beforePhoto", width: 20 },
+          { header: "조치 후 사진", key: "afterPhoto", width: 20 },
+          { header: "조치 내용", key: "memo", width: 32 },
+          { header: "조치 담당자", key: "actor", width: 13 },
+          { header: "접수 일시", key: "createdAt", width: 17 },
+          { header: "조치 일시", key: "afterDate", width: 17 },
+          { header: "조치 전 사진 링크", key: "beforeLink", width: 32 },
+          { header: "조치 후 사진 링크", key: "afterLink", width: 32 }
+        ];
+
+        const headerRow = ws.getRow(1);
+        headerRow.height = 26;
+        headerRow.eachCell((cell) => {
+          cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10.5 };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0B1F3F" } };
+          cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+          cell.border = {
+            top: { style: "thin", color: { argb: "FF0B1F3F" } },
+            left: { style: "thin", color: { argb: "FF334155" } },
+            bottom: { style: "thin", color: { argb: "FF0B1F3F" } },
+            right: { style: "thin", color: { argb: "FF334155" } }
+          };
+        });
+
+        const imgIdCache = {};
+        const getWbImageId = (url) => {
+          if (!url || !imgCache[url]) return null;
+          if (imgIdCache[url] == null) {
+            imgIdCache[url] = wb.addImage({
+              base64: imgCache[url].base64,
+              extension: "jpeg"
+            });
+          }
+          return imgIdCache[url];
+        };
+
+        items.forEach((it, idx) => {
+          const r = it.report;
+          const st = STATUS_META[r.status] || STATUS_META.green;
+          const bImg = it.beforeUrl ? imgCache[it.beforeUrl] : null;
+          const aImg = it.afterUrl ? imgCache[it.afterUrl] : null;
+
+          const row = ws.addRow({
+            no: idx + 1,
+            id: r.id,
+            type: r.type === "stop" ? "SAFETY CALL(작업 중지)" : "안전 확성기",
+            status: st.label,
+            place: r.place,
+            detail: r.detail || "",
+            beforePhoto: bImg ? "" : (it.beforeUrl ? "링크 참조" : "-"),
+            afterPhoto: aImg ? "" : (it.afterUrl ? "링크 참조" : "-"),
+            memo: it.afterMemo || "",
+            actor: it.afterActor || "",
+            createdAt: fmtDate(r.created_at),
+            afterDate: it.afterDate ? fmtDate(it.afterDate) : "",
+            beforeLink: it.beforeUrl || "",
+            afterLink: it.afterUrl || ""
+          });
+
+          row.height = (bImg || aImg) ? 78 : 26;
+          row.eachCell((cell, colNumber) => {
+            cell.font = { size: 10, color: { argb: "FF0F172A" } };
+            const isCenter = [1, 2, 3, 4, 7, 8, 10, 11, 12].includes(colNumber);
+            cell.alignment = {
+              vertical: "middle",
+              horizontal: isCenter ? "center" : "left",
+              wrapText: true
+            };
+            cell.border = {
+              top: { style: "thin", color: { argb: "FFD5DCE6" } },
+              left: { style: "thin", color: { argb: "FFD5DCE6" } },
+              bottom: { style: "thin", color: { argb: "FFD5DCE6" } },
+              right: { style: "thin", color: { argb: "FFD5DCE6" } }
+            };
+          });
+
+          const row0 = idx + 1;
+          if (bImg) {
+            const imgId = getWbImageId(it.beforeUrl);
+            ws.addImage(imgId, {
+              tl: { col: 6 + 0.06, row: row0 + 0.06 },
+              ext: fitBox(bImg.width, bImg.height, 126, 92),
+              editAs: "oneCell"
+            });
+          }
+          if (aImg) {
+            const imgId = getWbImageId(it.afterUrl);
+            ws.addImage(imgId, {
+              tl: { col: 7 + 0.06, row: row0 + 0.06 },
+              ext: fitBox(aImg.width, aImg.height, 126, 92),
+              editAs: "oneCell"
+            });
+          }
+        });
+
+        const buf = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buf], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        triggerBlobDownload(blob, `${filename}.xlsx`);
+        showToast(`📊 전·후 사진 포함 엑셀(.xlsx)을 다운로드했습니다 (${items.length}건).`);
+        return;
+      } catch (err) {
+        console.error("BA ExcelJS export failed, falling back:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
     const rows = items.map((it, idx) => {
       const r = it.report;
       const st = STATUS_META[r.status] || STATUS_META.green;
@@ -5704,9 +6198,6 @@
         "조치 후 사진 링크": it.afterUrl || ""
       };
     });
-
-    const safePeriod = periodLabel.replace(/[^0-9a-zA-Z가-힣_-]+/g, "_");
-    const filename = `안전수단_조치전후사례_${safePeriod}`;
 
     if (window.XLSX) {
       const ws = XLSX.utils.json_to_sheet(rows);
@@ -5728,10 +6219,7 @@
         )
       ];
       const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${filename}.csv`;
-      a.click();
+      triggerBlobDownload(blob, `${filename}.csv`);
       showToast("📊 조치 전·후 사례 CSV 파일을 다운로드했습니다.");
     }
   }
