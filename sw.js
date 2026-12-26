@@ -1,4 +1,4 @@
-const CACHE_NAME = "ansoo-v10";
+const CACHE_NAME = "ansoo-v11";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -14,10 +14,10 @@ self.addEventListener("activate", (event) => {
 
 // 앱이 꺼져 있을 때도 휴대폰 상단 알림 표시
 self.addEventListener("push", (event) => {
-  const appUrl = self.registration.scope;
   let data = {
     title: "🚨 [안수] 새 안전 신고 접수",
-    body: "새로운 안전 신고가 등록되었습니다."
+    body: "새로운 안전 신고가 등록되었습니다.",
+    query: ""
   };
 
   if (event.data) {
@@ -28,26 +28,33 @@ self.addEventListener("push", (event) => {
     }
   }
 
+  const safeQuery = typeof data.query === "string" && data.query.startsWith("?") ? data.query : "";
+
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
       icon: "./icon-192.png?v=2",
       badge: "./icon-192.png?v=2",
       vibrate: [200, 100, 200],
-      data: { url: appUrl }
+      data: { query: safeQuery }
     })
   );
 });
 
-// 상단 알림을 눌렀을 때 현재 앱의 실제 작동 주소로 바로 열기
+// 상단 알림을 눌렀을 때 현재 앱의 실제 작동 주소로 안전하게 열기 (404 원천 차단)
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = self.registration.scope;
+  const baseScope = self.registration.scope;
+  const query = (event.notification.data && event.notification.data.query) || "";
+  const targetUrl = query ? new URL(query, baseScope).href : baseScope;
 
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
       for (const client of windowClients) {
-        if (client.url.startsWith(targetUrl) && "focus" in client) {
+        if (client.url.startsWith(baseScope) && "focus" in client) {
+          if (query) {
+            client.postMessage({ type: "ANSU_OPEN_QUERY", query });
+          }
           return client.focus();
         }
       }

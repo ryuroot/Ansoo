@@ -315,19 +315,27 @@
     .staff-push-row {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       width: 100%;
       padding-top: 9px;
       border-top: 1px solid #eef2f7;
     }
 
-    .push-allow-btn {
+    .push-btn-row {
+      display: flex;
+      align-items: stretch;
+      gap: 7px;
       width: 100%;
+    }
+
+    .push-allow-btn {
+      flex: 1.25;
+      min-width: 0;
       border: none;
       border-radius: 11px;
-      padding: 9px 12px;
+      padding: 9px 10px;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       color: #fff;
       background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
@@ -335,10 +343,35 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
       transition: transform 0.1s ease, opacity 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+
+    .push-guide-btn {
+      flex: 0.95;
+      min-width: 0;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 9px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      background: #f8fafc;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .push-guide-btn:active { transform: scale(0.97); background: #e2e8f0; }
 
     .push-allow-btn:active { transform: scale(0.985); }
     .push-allow-btn:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -1597,6 +1630,512 @@
       cursor: pointer;
     }
 
+
+    /* =========================
+       V3 FEATURE STRIP (BEFORE/AFTER + DASHBOARD)
+       ========================= */
+    .quick-feature-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .feature-pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 15px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: var(--shadow-xs);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .feature-pill-btn:active { transform: scale(0.975); background: #f8fafc; }
+
+    .fp-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .fp-icon.ba { background: #ecfdf5; }
+    .fp-icon.dash { background: #eef2ff; }
+
+    .fp-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .fp-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fp-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================
+       BEFORE / AFTER COMPARISON CARD
+       ========================= */
+    .ba-card {
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+      border: 1.5px solid #86efac;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .ba-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #166534;
+    }
+
+    .ba-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ba-slot {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      aspect-ratio: 4 / 3;
+      cursor: zoom-in;
+    }
+
+    .ba-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ba-tag {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .ba-tag.before { background: rgba(220, 38, 38, 0.9); }
+    .ba-tag.after { background: rgba(22, 163, 74, 0.92); }
+
+    .ba-feed-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .ba-feed-card:active { transform: scale(0.99); }
+
+    .ba-feed-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .ba-feed-place {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .ba-feed-memo {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      font-size: 12px;
+      color: #166534;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    /* =========================
+       ANONYMOUS REPORT ALERT OPT-IN
+       ========================= */
+    .anon-notify-box {
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+    }
+
+    .anon-notify-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .anon-notify-row input {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .anon-notify-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0c4a6e;
+      line-height: 1.35;
+    }
+
+    .anon-notify-desc {
+      font-size: 11.5px;
+      color: #0369a1;
+      margin-top: 2px;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    .detail-sub-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      margin-bottom: 14px;
+    }
+
+    .detail-sub-box.subscribed {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .detail-sub-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0c4a6e;
+      line-height: 1.4;
+    }
+
+    .detail-sub-box.subscribed .detail-sub-text { color: #166534; }
+
+    .detail-sub-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--blue);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .detail-sub-box.subscribed .detail-sub-btn {
+      background: #fff;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    /* =========================
+       MONTHLY DASHBOARD MODAL
+       ========================= */
+    .month-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px 8px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .month-nav-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .month-nav-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .month-nav-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      text-align: center;
+      flex: 1;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+    }
+
+    .kpi-k {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-v {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .dash-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .dash-panel-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stacked-bar {
+      display: flex;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .stacked-seg { height: 100%; transition: width 0.3s ease; }
+    .stacked-seg.red { background: #ef4444; }
+    .stacked-seg.yellow { background: #f59e0b; }
+    .stacked-seg.green { background: #22c55e; }
+
+    .legend-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      flex-wrap: wrap;
+    }
+
+    .trend-bars {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 122px;
+      padding-top: 14px;
+    }
+
+    .trend-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .trend-bar-wrap {
+      width: 100%;
+      max-width: 30px;
+      height: 82px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .trend-bar {
+      width: 11px;
+      border-radius: 5px 5px 2px 2px;
+      min-height: 3px;
+    }
+
+    .trend-bar.total { background: #3b82f6; }
+    .trend-bar.done { background: #22c55e; }
+
+    .trend-val {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .trend-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .hotspot-item { margin-bottom: 9px; }
+    .hotspot-item:last-child { margin-bottom: 0; }
+
+    .hotspot-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .hotspot-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      overflow: hidden;
+    }
+
+    .hotspot-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1d4ed8, #3b82f6);
+    }
+
+    /* =========================
+       PHONE SETTINGS GUIDE POPUP
+       ========================= */
+    .guide-step-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+    }
+
+    .guide-step-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .guide-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .guide-path {
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .guide-path code {
+      background: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .guide-note {
+      font-size: 11.5px;
+      color: #78350f;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 11px;
+      padding: 9px 11px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1702,8 +2241,11 @@
     </div>
 
     <div class="staff-push-row">
-      <button type="button" class="push-allow-btn" id="btnAllowPush">🔔 알람 받기 허용</button>
-      <div class="push-allow-note" id="pushAllowNote">버튼을 눌러 허용하면 새 접수 시 휴대폰 상단으로 바로 알림이 옵니다.</div>
+      <div class="push-btn-row">
+        <button type="button" class="push-allow-btn" id="btnAllowPush">🔔 알람 받기 허용</button>
+        <button type="button" class="push-guide-btn" id="btnOpenPhoneGuide">📱 휴대폰 설정 방법</button>
+      </div>
+      <div class="push-allow-note" id="pushAllowNote">알림이 안 울리면 오른쪽 '휴대폰 설정 방법'을 눌러 확인해 주세요.</div>
     </div>
   </div>
 
@@ -1734,6 +2276,25 @@
           <span class="hero-title">SAFETY CALL</span>
           <span class="hero-sub">긴급 작업 중지 요청</span>
         </div>
+      </button>
+    </section>
+
+    <!-- QUICK FEATURE BAR: BEFORE/AFTER & MONTHLY DASHBOARD -->
+    <section class="quick-feature-row">
+      <button type="button" class="feature-pill-btn" id="btnOpenBeforeAfter">
+        <span class="fp-icon ba">✨</span>
+        <span class="fp-text">
+          <span class="fp-title">조치 전·후 사례</span>
+          <span class="fp-sub">개선 완료 Before/After</span>
+        </span>
+      </button>
+
+      <button type="button" class="feature-pill-btn" id="btnOpenDashboard">
+        <span class="fp-icon dash">📊</span>
+        <span class="fp-text">
+          <span class="fp-title">월간 현황 · 보고서</span>
+          <span class="fp-sub">통계 · PDF/인쇄 출력</span>
+        </span>
       </button>
     </section>
 
@@ -1858,6 +2419,16 @@
             <span style="font-size:11px; color:#64748b;">부적절한 표현 입력 제한</span>
           </label>
           <textarea id="inputDetail" class="textarea" placeholder="위험 상황, 설비 이상, 개선이 필요한 내용을 적어주세요."></textarea>
+        </div>
+
+        <div class="anon-notify-box">
+          <label class="anon-notify-row">
+            <input type="checkbox" id="chkStatusNotify" />
+            <div>
+              <div class="anon-notify-title">🔔 조치·완료 시 이 휴대폰으로 알림 받기 (익명 가능)</div>
+              <div class="anon-notify-desc">이름·연락처 없이 이 기기로만 '조치 중/처리 완료' 소식이 전송되어 익명이 100% 보장됩니다. <a href="#" id="linkAnonPhoneGuide" style="color:#1d4ed8; font-weight:800; text-decoration:underline;">설정 방법</a></div>
+            </div>
+          </label>
         </div>
 
         <div class="btn-row">
@@ -2093,6 +2664,104 @@
   </div>
 </div>
 
+
+<!-- 9. PHONE SETTINGS GUIDE MODAL -->
+<div class="modal-backdrop" id="phoneGuideModal">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <h3 class="modal-title">📱 휴대폰 알림 · 배터리 설정 방법</h3>
+      <button class="close-btn" data-close="phoneGuideModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="guide-note">
+        안수 앱은 안드로이드 <strong>Chrome 엔진</strong>을 통해 백그라운드 알림을 받습니다.<br/>
+        앱을 끈 상태에서도 카톡처럼 바로 울리게 하려면 아래 <strong>3가지</strong>를 한 번만 확인해 주세요.
+      </div>
+
+      <div class="guide-step-card">
+        <div class="guide-step-head"><span class="guide-num">1</span>안전 수단(안수) 앱 알림·배터리 허용</div>
+        <div class="guide-path">
+          휴대폰 <code>설정</code> → <code>애플리케이션</code> → <code>안전 수단(안수)</code><br/>
+          • <code>알림</code> → <strong>알림 허용(ON)</strong><br/>
+          • <code>배터리</code> → <strong>제한 없음</strong> 선택
+        </div>
+      </div>
+
+      <div class="guide-step-card">
+        <div class="guide-step-head"><span class="guide-num">2</span>Chrome 앱 알림·배터리 허용</div>
+        <div class="guide-path">
+          휴대폰 <code>설정</code> → <code>애플리케이션</code> → <code>Chrome</code><br/>
+          • <code>알림</code> → <strong>알림 허용(ON)</strong><br/>
+          • <code>배터리</code> → <strong>제한 없음</strong> 선택
+        </div>
+      </div>
+
+      <div class="guide-step-card">
+        <div class="guide-step-head"><span class="guide-num">3</span>Chrome 사이트 알림 차단 해제</div>
+        <div class="guide-path">
+          <code>Chrome 앱</code> 열기 → 오른쪽 위 <code>⋮</code> → <code>설정</code> → <code>사이트 설정</code> → <code>알림</code><br/>
+          • 목록에 <strong>ryuroot.github.io</strong>가 차단되어 있다면 눌러서 <strong>허용</strong>으로 변경
+        </div>
+      </div>
+
+      <div style="font-size:11.5px; color:#64748b; line-height:1.45; margin-bottom:12px;">
+        ※ 안드로이드 보안 정책상 웹앱 버튼에서 휴대폰 시스템 설정 화면으로 직접 이동하는 것은 차단되어 있습니다. 위 순서대로 설정한 뒤 아래 <strong>알림 권한 다시 확인</strong> 버튼을 눌러 테스트 알림이 뜨는지 확인해 주세요.
+      </div>
+
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-blue" id="btnGuideRetryPush" style="font-size:13px; padding:11px 10px;">🔔 알림 권한 다시 확인</button>
+        <button type="button" class="btn btn-outline" id="btnCopyChromeNotif" style="font-size:13px; padding:11px 10px;">📋 크롬 설정 주소 복사</button>
+      </div>
+      <button type="button" class="btn btn-primary" data-close="phoneGuideModal" style="padding:11px;">확인했습니다</button>
+    </div>
+  </div>
+</div>
+
+<!-- 10. BEFORE / AFTER IMPROVEMENT GALLERY MODAL -->
+<div class="modal-backdrop" id="beforeAfterModal">
+  <div class="modal-sheet" style="max-height:94vh;">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <h3 class="modal-title">✨ 조치 전·후 개선 사례</h3>
+      <button class="close-btn" data-close="beforeAfterModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="filter-row" id="baFilterRow" style="margin-bottom:12px;">
+        <button class="chip active" data-ba="photos">📷 전·후 사진 비교</button>
+        <button class="chip" data-ba="all_done">🟢 전체 처리 완료</button>
+      </div>
+      <div style="font-size:12px; color:#64748b; font-weight:700; margin-bottom:10px;" id="baCountText">총 0건</div>
+      <div id="baGalleryList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 11. MONTHLY SAFETY DASHBOARD & REPORT PRINT MODAL -->
+<div class="modal-backdrop" id="dashboardModal">
+  <div class="modal-sheet" style="max-height:94vh;">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <h3 class="modal-title">📊 월간 안전 현황</h3>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button type="button" class="mini-btn primary" id="btnPrintMonthlyReport">🖨️ 보고서 인쇄/PDF</button>
+        <button class="close-btn" data-close="dashboardModal">✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="month-nav-bar">
+        <button type="button" class="month-nav-btn" id="btnPrevMonth">◀ 이전달</button>
+        <div class="month-nav-label" id="dashMonthLabel">2026년 12월</div>
+        <button type="button" class="month-nav-btn" id="btnNextMonth">다음달 ▶</button>
+      </div>
+      <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+        <button type="button" class="chip" id="btnToggleAllPeriod">전체 기간 보기</button>
+      </div>
+      <div id="dashboardBody"></div>
+    </div>
+  </div>
+</div>
+
 <!-- IMAGE LIGHTBOX (MULTI-PHOTO NAVIGATION) -->
 <div class="lightbox" id="lightbox">
   <img id="lightboxImg" alt="확대 사진" />
@@ -2171,6 +2840,12 @@
   // ================================
   const STORAGE_TOKEN = "ansu_staff_token";
   const STORAGE_SEEN_ID = "ansu_last_seen_report_id";
+  const STORAGE_SUB_REPORTS = "ansu_subscribed_reports";
+
+  let baFilterMode = "photos";
+  let dashYear = new Date().getFullYear();
+  let dashMonth = new Date().getMonth() + 1;
+  let dashAllPeriod = false;
 
   let reports = [];
   let actionsByReport = {};
@@ -2584,14 +3259,14 @@
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       btn.disabled = true;
       btn.classList.add("denied");
-      btn.textContent = "알람 미지원 기기/브라우저";
+      btn.textContent = "알람 미지원 기기";
       note.textContent = "현재 환경에서는 휴대폰 자체 푸시 알림을 지원하지 않습니다.";
       return;
     }
 
     if (Notification.permission === "denied") {
       btn.classList.add("denied");
-      btn.textContent = "🔕 알람 차단됨 (휴대폰 설정에서 허용 필요)";
+      btn.textContent = "🔕 알람 차단됨";
       note.textContent = "휴대폰 설정 → 애플리케이션 → 안수(및 Chrome) → 알림을 허용으로 바꿔 주세요.";
       return;
     }
@@ -2601,7 +3276,7 @@
       const sub = await reg.pushManager.getSubscription();
       if (Notification.permission === "granted" && sub) {
         btn.classList.add("enabled");
-        btn.textContent = "✅ 알람 받기 허용됨 (다시 연결·테스트)";
+        btn.textContent = "✅ 알람 허용됨 (테스트)";
         note.textContent = "새 안전 신고가 접수되면 이 폰 상단으로 바로 알림이 옵니다.";
         return;
       }
@@ -2671,6 +3346,144 @@
   }
 
   document.getElementById("btnAllowPush").addEventListener("click", enableManagerPush);
+
+  // 휴대폰 설정 방법 팝업창 연결
+  document.getElementById("btnOpenPhoneGuide").addEventListener("click", () => {
+    openModal("phoneGuideModal");
+  });
+
+  document.getElementById("linkAnonPhoneGuide").addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openModal("phoneGuideModal");
+  });
+
+  document.getElementById("btnGuideRetryPush").addEventListener("click", async () => {
+    if (staff) {
+      await enableManagerPush();
+    } else {
+      const sub = await getOrCreateDevicePushSubscription();
+      if (sub) {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          await reg.showNotification("✅ [안수] 알림 권한 정상", {
+            body: "이 알림이 보이면 휴대폰 알림 설정이 완료된 상태입니다!",
+            icon: "./icon-192.png?v=2",
+            badge: "./icon-192.png?v=2",
+            vibrate: [150, 80, 150]
+          });
+        } catch (_) {}
+        showToast("🔔 휴대폰 알림 권한이 정상적으로 허용되어 있습니다!");
+      }
+    }
+  });
+
+  document.getElementById("btnCopyChromeNotif").addEventListener("click", async () => {
+    const target = "chrome://settings/content/notifications";
+    try {
+      await navigator.clipboard.writeText(target);
+      showToast("📋 복사 완료! Chrome 주소창에 붙여넣어 이동하세요.");
+    } catch (_) {
+      prompt("아래 주소를 복사해 Chrome 주소창에 붙여 넣으세요:", target);
+    }
+  });
+
+  // ================================
+  // 3-1B. ANONYMOUS REPORT STATUS PUSH SUBSCRIPTION
+  // ================================
+  function getSubscribedReportSet() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_SUB_REPORTS) || "[]");
+      return new Set(Array.isArray(raw) ? raw.map(Number) : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function setSubscribedReportLocal(reportId, active) {
+    const s = getSubscribedReportSet();
+    if (active) s.add(Number(reportId));
+    else s.delete(Number(reportId));
+    try {
+      localStorage.setItem(STORAGE_SUB_REPORTS, JSON.stringify(Array.from(s)));
+    } catch (_) {}
+  }
+
+  async function getOrCreateDevicePushSubscription() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      showToast("이 기기/브라우저에서는 푸시 알림을 지원하지 않습니다.");
+      return null;
+    }
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      showToast("알림 권한이 허용되지 않았습니다. 휴대폰 설정에서 알림을 켜 주세요.");
+      return null;
+    }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY.trim())
+      });
+    }
+    return sub;
+  }
+
+  async function subscribeReportStatusPush(reportId, silentToast = false) {
+    if (!sb || !reportId) return false;
+    try {
+      const sub = await getOrCreateDevicePushSubscription();
+      if (!sub) return false;
+      const subJson = sub.toJSON();
+      const { data, error } = await sb.rpc("ansu_subscribe_report_status", {
+        p_report_id: Number(reportId),
+        p_endpoint: subJson.endpoint,
+        p_p256dh: subJson.keys.p256dh,
+        p_auth: subJson.keys.auth
+      });
+      if (error) {
+        if (String(error.message || "").includes("ansu_subscribe_report_status")) {
+          if (!silentToast) showToast("Supabase SQL Editor에서 supabase_upgrade_v3.sql을 먼저 실행해 주세요.");
+          return false;
+        }
+        throw error;
+      }
+      if (!data?.ok) {
+        if (!silentToast) showToast(data?.error || "알림 구독 실패");
+        return false;
+      }
+      setSubscribedReportLocal(reportId, true);
+      if (!silentToast) showToast("🔔 이 건의 조치·완료 알림이 켜졌습니다! (익명 보장)");
+      return true;
+    } catch (err) {
+      console.error(err);
+      if (!silentToast) showToast("알림 연결 실패: " + (err.message || "설정 확인 필요"));
+      return false;
+    }
+  }
+
+  async function unsubscribeReportStatusPush(reportId) {
+    if (!sb || !reportId) return false;
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) {
+          await sb.rpc("ansu_unsubscribe_report_status", {
+            p_report_id: Number(reportId),
+            p_endpoint: sub.endpoint
+          });
+        }
+      }
+      setSubscribedReportLocal(reportId, false);
+      showToast("🔕 이 건의 상태 알림을 해제했습니다.");
+      return true;
+    } catch (err) {
+      showToast("알림 해제 오류: " + (err.message || "다시 시도해 주세요."));
+      return false;
+    }
+  }
 
   // ================================
   // 3-2. GPS LOCATION CAPTURE (KAKAOMAP)
@@ -3190,6 +4003,7 @@
     document.getElementById("privateHint").classList.remove("show");
     document.getElementById("inputContact").value = "";
     document.getElementById("inputDetail").value = "";
+    document.getElementById("chkStatusNotify").checked = false;
 
     const submitBtn = document.getElementById("btnSubmitReport");
     submitBtn.className = type === "stop" ? "btn btn-red" : "btn btn-blue";
@@ -3334,33 +4148,49 @@
         if (url) uploadedUrls.push(url);
       }
 
+      const wantStatusNotify = document.getElementById("chkStatusNotify").checked;
+
       setLoading(true, "접수 내용 저장 중...");
-      const { error } = await sb.from("safety_reports").insert({
-        type: currentReportType,
-        place,
-        reporter,
-        contact,
-        is_private: isPrivate,
-        detail,
-        photo_url: uploadedUrls[0] || null,
-        photo_urls: uploadedUrls,
-        status: "red",
-        gps_lat: pendingGps ? pendingGps.lat : null,
-        gps_lng: pendingGps ? pendingGps.lng : null,
-        gps_accuracy: pendingGps ? pendingGps.accuracy : null,
-        gps_address: pendingGps ? (pendingGps.address || null) : null
-      });
+      const { data: insertedRow, error } = await sb
+        .from("safety_reports")
+        .insert({
+          type: currentReportType,
+          place,
+          reporter,
+          contact,
+          is_private: isPrivate,
+          detail,
+          photo_url: uploadedUrls[0] || null,
+          photo_urls: uploadedUrls,
+          status: "red",
+          gps_lat: pendingGps ? pendingGps.lat : null,
+          gps_lng: pendingGps ? pendingGps.lng : null,
+          gps_accuracy: pendingGps ? pendingGps.accuracy : null,
+          gps_address: pendingGps ? (pendingGps.address || null) : null
+        })
+        .select("id")
+        .maybeSingle();
 
       if (error) throw error;
+
+      let subscribedOk = false;
+      if (wantStatusNotify && insertedRow?.id) {
+        setLoading(true, "조치·완료 알림 연결 중...");
+        subscribedOk = await subscribeReportStatusPush(insertedRow.id, true);
+      }
 
       pendingReportPhotos = [];
       clearGpsState();
       closeModal("reportModal");
-      showToast(
-        currentReportType === "stop"
-          ? "🛑 작업 중지 요청이 정상 접수되었습니다."
-          : "📢 안전 확성기 제보가 정상 접수되었습니다."
-      );
+      if (wantStatusNotify && subscribedOk) {
+        showToast("🔔 접수 완료! 조치·완료 시 이 휴대폰으로 알려드립니다.");
+      } else {
+        showToast(
+          currentReportType === "stop"
+            ? "🛑 작업 중지 요청이 정상 접수되었습니다."
+            : "📢 안전 확성기 제보가 정상 접수되었습니다."
+        );
+      }
       await loadAllData(true);
     } catch (err) {
       console.error(err);
@@ -3399,11 +4229,36 @@
       <span class="status-badge ${r.status}">${st.emoji} ${st.label}</span>
     `;
 
+    // 조치 전·후(Before/After) 사진 자동 추출
+    const afterActionWithPhoto = [...acts].reverse().find((a) => a.photo_url);
+    const hasBeforeAfter = photos.length > 0 && Boolean(afterActionWithPhoto?.photo_url);
+
     let html = "";
-    if (photos.length === 1) {
+    if (hasBeforeAfter) {
+      html += `
+        <div class="ba-card">
+          <div class="ba-card-head">
+            <span>✨ 조치 전·후 (Before / After) 비교</span>
+            <span style="font-size:11px; color:#15803d;">사진 눌러 확대</span>
+          </div>
+          <div class="ba-grid">
+            <div class="ba-slot" data-ba-zoom="${esc(photos[0])}" data-ba-pair="${esc(afterActionWithPhoto.photo_url)}" data-ba-idx="0">
+              <img src="${esc(photos[0])}" alt="조치 전 사진" />
+              <span class="ba-tag before">조치 전</span>
+            </div>
+            <div class="ba-slot" data-ba-zoom="${esc(photos[0])}" data-ba-pair="${esc(afterActionWithPhoto.photo_url)}" data-ba-idx="1">
+              <img src="${esc(afterActionWithPhoto.photo_url)}" alt="조치 후 사진" />
+              <span class="ba-tag after">조치 후</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (photos.length === 1 && !hasBeforeAfter) {
       html += `<img src="${esc(photos[0])}" class="detail-photo" data-photo-idx="0" alt="현장 사진" />`;
     } else if (photos.length > 1) {
-      html += `<div style="font-size:12px; font-weight:800; color:#475569; margin-bottom:6px;">📷 현장 사진 (${photos.length}장 · 눌러서 확대)</div>`;
+      html += `<div style="font-size:12px; font-weight:800; color:#475569; margin-bottom:6px;">📷 접수 당시 현장 사진 (${photos.length}장 · 눌러서 확대)</div>`;
       html += `<div class="detail-gallery">`;
       photos.forEach((url, idx) => {
         html += `<img src="${esc(url)}" data-photo-idx="${idx}" alt="현장 사진 ${idx + 1}" />`;
@@ -3466,6 +4321,24 @@
         <div class="info-line"><span class="info-k">세부내용</span><span class="info-v" style="white-space:pre-wrap;">${esc(r.detail || "(세부 내용 없음)")}</span></div>
       </div>
     `;
+
+    // 익명 포함 누구나 켜고 끌 수 있는 조치·완료 알림 박스 (미완료 건 또는 이미 구독 중인 건)
+    const isSubbed = getSubscribedReportSet().has(Number(r.id));
+    if (r.status !== "green" || isSubbed) {
+      html += `
+        <div class="detail-sub-box ${isSubbed ? "subscribed" : ""}">
+          <div class="detail-sub-text">
+            ${isSubbed
+              ? "🔔 <strong>이 건의 조치·완료 알림을 받는 중</strong><br/><span style='font-weight:500; font-size:11px;'>상태가 바뀌면 이 휴대폰으로 바로 알려드립니다.</span>"
+              : "🔔 <strong>진행 결과 알림 받기 (익명 가능)</strong><br/><span style='font-weight:500; font-size:11px;'>조치 중·처리 완료 시 이 폰으로 푸시 알림을 받습니다.</span>"
+            }
+          </div>
+          <button type="button" class="detail-sub-btn" id="btnToggleReportSub" data-subbed="${isSubbed ? "1" : "0"}">
+            ${isSubbed ? "알림 해제" : "알림 켜기"}
+          </button>
+        </div>
+      `;
+    }
 
     // Action History Timeline
     html += `<div class="sub-sec-title"><span>📋 조치 내용 (${acts.length})</span></div>`;
@@ -3565,9 +4438,29 @@
       });
     });
 
+    body.querySelectorAll("[data-ba-zoom]").forEach((slot) => {
+      slot.addEventListener("click", () => {
+        openLightbox([slot.dataset.baZoom, slot.dataset.baPair], Number(slot.dataset.baIdx) || 0);
+      });
+    });
+
     body.querySelectorAll("[data-zoom]").forEach((img) => {
       img.addEventListener("click", () => openLightbox([img.dataset.zoom], 0));
     });
+
+    const subToggleBtn = document.getElementById("btnToggleReportSub");
+    if (subToggleBtn) {
+      subToggleBtn.addEventListener("click", async () => {
+        const already = subToggleBtn.dataset.subbed === "1";
+        subToggleBtn.disabled = true;
+        if (already) {
+          await unsubscribeReportStatusPush(r.id);
+        } else {
+          await subscribeReportStatusPush(r.id, false);
+        }
+        renderDetailModal(r.id);
+      });
+    }
 
     if (staff) {
       body.querySelectorAll("[data-pick]").forEach((btn) => {
@@ -4422,6 +5315,465 @@
     openModal("notifModal");
   }
 
+
+  // ================================
+  // 10-1. BEFORE / AFTER IMPROVEMENT GALLERY (#4)
+  // ================================
+  function getBeforeAfterItems() {
+    return reports
+      .map((r) => {
+        const photos = getReportPhotos(r);
+        const acts = actionsByReport[r.id] || [];
+        const afterAct = [...acts].reverse().find((a) => a.photo_url);
+        const lastAct = acts.length ? acts[acts.length - 1] : null;
+        return {
+          report: r,
+          beforeUrl: photos[0] || null,
+          afterUrl: afterAct?.photo_url || null,
+          afterMemo: afterAct?.memo || lastAct?.memo || "",
+          afterActor: afterAct?.actor_name || lastAct?.actor_name || "",
+          afterDate: afterAct?.created_at || lastAct?.created_at || null
+        };
+      })
+      .filter((item) => {
+        if (baFilterMode === "photos") {
+          return Boolean(item.beforeUrl && item.afterUrl);
+        }
+        return item.report.status === "green";
+      });
+  }
+
+  function renderBeforeAfterGallery() {
+    const items = getBeforeAfterItems();
+    document.getElementById("baCountText").textContent =
+      baFilterMode === "photos"
+        ? `전·후 사진 비교 사례 총 ${items.length}건`
+        : `전체 처리 완료 사례 총 ${items.length}건`;
+
+    const el = document.getElementById("baGalleryList");
+    if (items.length === 0) {
+      el.innerHTML =
+        baFilterMode === "photos"
+          ? `<div class="empty-box">아직 접수 사진과 조치 사진이 모두 등록된 사례가 없습니다.<br/>담당자가 조치 등록 시 <strong>조치 사진</strong>을 첨부하면 이곳에 Before/After로 자동 정리됩니다.</div>`
+          : `<div class="empty-box">아직 처리 완료된 건이 없습니다.</div>`;
+      return;
+    }
+
+    el.innerHTML = items
+      .map((it) => {
+        const r = it.report;
+        const st = STATUS_META[r.status] || STATUS_META.green;
+        const mediaHtml =
+          it.beforeUrl && it.afterUrl
+            ? `<div class="ba-grid">
+                 <div class="ba-slot" data-ba-open-img="${esc(it.beforeUrl)}" data-ba-pair-img="${esc(it.afterUrl)}" data-ba-start="0">
+                   <img src="${esc(it.beforeUrl)}" alt="조치 전" loading="lazy" />
+                   <span class="ba-tag before">조치 전</span>
+                 </div>
+                 <div class="ba-slot" data-ba-open-img="${esc(it.beforeUrl)}" data-ba-pair-img="${esc(it.afterUrl)}" data-ba-start="1">
+                   <img src="${esc(it.afterUrl)}" alt="조치 후" loading="lazy" />
+                   <span class="ba-tag after">조치 후</span>
+                 </div>
+               </div>`
+            : it.afterUrl || it.beforeUrl
+            ? `<img src="${esc(it.afterUrl || it.beforeUrl)}" style="width:100%; height:150px; object-fit:cover; border-radius:12px; border:1px solid var(--border);" alt="현장 사진" loading="lazy" />`
+            : "";
+
+        return `
+          <article class="ba-feed-card" data-ba-report-id="${r.id}">
+            <div class="ba-feed-meta">
+              <span class="status-badge ${r.status}">${st.emoji} ${st.label}</span>
+              <span>${fmtDate(r.created_at).slice(0, 10)} → ${it.afterDate ? fmtDate(it.afterDate).slice(0, 10) : "-"}</span>
+            </div>
+            <div class="ba-feed-place">${esc(r.place)}</div>
+            ${mediaHtml}
+            ${it.afterMemo ? `<div class="ba-feed-memo">✅ 조치 내용 (${esc(it.afterActor || "담당자")}): ${esc(it.afterMemo)}</div>` : ""}
+          </article>
+        `;
+      })
+      .join("");
+
+    el.querySelectorAll("[data-ba-open-img]").forEach((slot) => {
+      slot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openLightbox([slot.dataset.baOpenImg, slot.dataset.baPairImg], Number(slot.dataset.baStart) || 0);
+      });
+    });
+
+    el.querySelectorAll("[data-ba-report-id]").forEach((card) => {
+      card.addEventListener("click", () => {
+        openDetailModal(Number(card.dataset.baReportId));
+      });
+    });
+  }
+
+  document.getElementById("btnOpenBeforeAfter").addEventListener("click", () => {
+    renderBeforeAfterGallery();
+    openModal("beforeAfterModal");
+  });
+
+  document.querySelectorAll("#baFilterRow .chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      baFilterMode = btn.dataset.ba;
+      document.querySelectorAll("#baFilterRow .chip").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderBeforeAfterGallery();
+    });
+  });
+
+  // ================================
+  // 10-2. MONTHLY SAFETY DASHBOARD & PRINT REPORT (#5)
+  // ================================
+  function formatDurationMinutes(mins) {
+    if (mins == null || Number.isNaN(mins)) return "-";
+    if (mins < 60) return `${Math.max(1, Math.round(mins))}분`;
+    const hours = mins / 60;
+    if (hours < 24) {
+      const h = Math.floor(hours);
+      const m = Math.round(mins % 60);
+      return m > 0 ? `${h}시간 ${m}분` : `${h}시간`;
+    }
+    const days = Math.floor(hours / 24);
+    const remH = Math.round(hours % 24);
+    return remH > 0 ? `${days}일 ${remH}시간` : `${days}일`;
+  }
+
+  function computeDashboardStats() {
+    const filtered = reports.filter((r) => {
+      if (dashAllPeriod) return true;
+      const d = new Date(r.created_at);
+      return d.getFullYear() === dashYear && d.getMonth() + 1 === dashMonth;
+    });
+
+    const total = filtered.length;
+    const red = filtered.filter((r) => r.status === "red").length;
+    const yellow = filtered.filter((r) => r.status === "yellow").length;
+    const green = filtered.filter((r) => r.status === "green").length;
+    const speakerCnt = filtered.filter((r) => r.type !== "stop").length;
+    const stopCnt = filtered.filter((r) => r.type === "stop").length;
+    const completionRate = total > 0 ? Math.round((green / total) * 100) : 0;
+
+    // 평균 완료 소요 시간 (접수 → 처리 완료 조치 시각)
+    const resolveMins = [];
+    filtered.forEach((r) => {
+      const acts = actionsByReport[r.id] || [];
+      const doneAct = acts.find((a) => a.to_status === "green") || acts[acts.length - 1];
+      if (r.status === "green" && doneAct?.created_at && r.created_at) {
+        const diff = (new Date(doneAct.created_at).getTime() - new Date(r.created_at).getTime()) / 60000;
+        if (diff >= 0) resolveMins.push(diff);
+      }
+    });
+    const avgResolveMins = resolveMins.length
+      ? resolveMins.reduce((a, b) => a + b, 0) / resolveMins.length
+      : null;
+
+    // 다발 구역 TOP 5
+    const placeMap = {};
+    filtered.forEach((r) => {
+      const key = String(r.place || "장소 미입력").trim();
+      placeMap[key] = (placeMap[key] || 0) + 1;
+    });
+    const hotspots = Object.entries(placeMap)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    // 최근 6개월 추이 (기준 월 포함 과거 6개월)
+    const trend = [];
+    for (let offset = 5; offset >= 0; offset--) {
+      const refDate = new Date(dashYear, dashMonth - 1 - offset, 1);
+      const y = refDate.getFullYear();
+      const m = refDate.getMonth() + 1;
+      const inM = reports.filter((r) => {
+        const rd = new Date(r.created_at);
+        return rd.getFullYear() === y && rd.getMonth() + 1 === m;
+      });
+      trend.push({
+        label: `${m}월`,
+        total: inM.length,
+        done: inM.filter((r) => r.status === "green").length
+      });
+    }
+
+    return {
+      periodTitle: dashAllPeriod ? "전체 기간" : `${dashYear}년 ${dashMonth}월`,
+      filtered,
+      total,
+      red,
+      yellow,
+      green,
+      speakerCnt,
+      stopCnt,
+      completionRate,
+      avgResolveMins,
+      hotspots,
+      trend
+    };
+  }
+
+  function renderDashboardModal() {
+    const s = computeDashboardStats();
+    document.getElementById("dashMonthLabel").textContent = s.periodTitle;
+    document.getElementById("btnPrevMonth").disabled = dashAllPeriod;
+    document.getElementById("btnNextMonth").disabled = dashAllPeriod;
+    document.getElementById("btnToggleAllPeriod").classList.toggle("active", dashAllPeriod);
+    document.getElementById("btnToggleAllPeriod").textContent = dashAllPeriod ? "월별 보기로 전환" : "전체 기간 보기";
+
+    const redPct = s.total ? (s.red / s.total) * 100 : 0;
+    const yellowPct = s.total ? (s.yellow / s.total) * 100 : 0;
+    const greenPct = s.total ? (s.green / s.total) * 100 : 0;
+    const maxTrend = Math.max(1, ...s.trend.map((t) => t.total));
+    const maxHot = Math.max(1, ...(s.hotspots.map((h) => h[1])));
+
+    const hotspotsHtml =
+      s.hotspots.length === 0
+        ? `<div style="font-size:12.5px; color:#64748b;">해당 기간 접수 내역이 없습니다.</div>`
+        : s.hotspots
+            .map(
+              ([place, cnt], idx) => `
+              <div class="hotspot-item">
+                <div class="hotspot-head">
+                  <span>${idx + 1}. ${esc(place)}</span>
+                  <span style="color:var(--blue);">${cnt}건</span>
+                </div>
+                <div class="hotspot-track">
+                  <div class="hotspot-fill" style="width:${Math.round((cnt / maxHot) * 100)}%;"></div>
+                </div>
+              </div>`
+            )
+            .join("");
+
+    const trendHtml = s.trend
+      .map((t) => {
+        const hTotal = Math.round((t.total / maxTrend) * 68);
+        const hDone = Math.round((t.done / maxTrend) * 68);
+        return `
+          <div class="trend-col">
+            <div class="trend-val">${t.total}</div>
+            <div class="trend-bar-wrap">
+              <div class="trend-bar total" style="height:${t.total ? Math.max(6, hTotal) : 3}px;" title="접수 ${t.total}건"></div>
+              <div class="trend-bar done" style="height:${t.done ? Math.max(6, hDone) : 3}px;" title="완료 ${t.done}건"></div>
+            </div>
+            <div class="trend-lbl">${esc(t.label)}</div>
+          </div>`;
+      })
+      .join("");
+
+    document.getElementById("dashboardBody").innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-k">총 안전 접수</div>
+          <div class="kpi-v">${s.total}건</div>
+          <div class="kpi-sub">확성기 ${s.speakerCnt} · 작업중지 ${s.stopCnt}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-k">처리 완료율</div>
+          <div class="kpi-v" style="color:#16a34a;">${s.completionRate}%</div>
+          <div class="kpi-sub">완료 ${s.green} / 전체 ${s.total}건</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-k">평균 조치 소요</div>
+          <div class="kpi-v" style="font-size:17px;">${formatDurationMinutes(s.avgResolveMins)}</div>
+          <div class="kpi-sub">접수 → 처리 완료 기준</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-k">미완료 (대기·조치중)</div>
+          <div class="kpi-v" style="color:${s.red + s.yellow > 0 ? "#dc2626" : "#16a34a"};">${s.red + s.yellow}건</div>
+          <div class="kpi-sub">대기 ${s.red} · 조치 중 ${s.yellow}</div>
+        </div>
+      </div>
+
+      <div class="dash-panel">
+        <div class="dash-panel-title"><span>🚦 상태별 분포</span></div>
+        <div class="stacked-bar">
+          <div class="stacked-seg red" style="width:${redPct}%;"></div>
+          <div class="stacked-seg yellow" style="width:${yellowPct}%;"></div>
+          <div class="stacked-seg green" style="width:${greenPct}%;"></div>
+        </div>
+        <div class="legend-row">
+          <span style="color:#dc2626;">🔴 대기 ${s.red}건 (${Math.round(redPct)}%)</span>
+          <span style="color:#d97706;">🟡 조치중 ${s.yellow}건 (${Math.round(yellowPct)}%)</span>
+          <span style="color:#16a34a;">🟢 완료 ${s.green}건 (${Math.round(greenPct)}%)</span>
+        </div>
+      </div>
+
+      <div class="dash-panel">
+        <div class="dash-panel-title">
+          <span>📈 최근 6개월 추이</span>
+          <span style="font-size:11px; font-weight:600; color:#64748b;">🟦 접수 · 🟩 완료</span>
+        </div>
+        <div class="trend-bars">${trendHtml}</div>
+      </div>
+
+      <div class="dash-panel">
+        <div class="dash-panel-title"><span>📍 위험 요인 다발 구역 TOP 5</span></div>
+        ${hotspotsHtml}
+      </div>
+    `;
+  }
+
+  function printMonthlySafetyReport() {
+    const s = computeDashboardStats();
+    const todayStr = fmtDate(new Date().toISOString()).slice(0, 10);
+
+    const rowsHtml =
+      s.filtered.length === 0
+        ? `<tr><td colspan="6" style="text-align:center; padding:18px; color:#64748b;">해당 기간 접수 내역이 없습니다.</td></tr>`
+        : s.filtered
+            .map((r, idx) => {
+              const st = STATUS_META[r.status] || STATUS_META.red;
+              const acts = actionsByReport[r.id] || [];
+              const lastAct = acts.length ? acts[acts.length - 1] : null;
+              return `
+                <tr>
+                  <td style="text-align:center;">${idx + 1}</td>
+                  <td style="text-align:center;">${r.type === "stop" ? "작업중지" : "안전확성기"}</td>
+                  <td><strong>${esc(r.place)}</strong><br/><span style="color:#475569;">${esc(r.detail || "-")}</span></td>
+                  <td style="text-align:center;">${esc(st.label)}</td>
+                  <td style="text-align:center;">${fmtDate(r.created_at).slice(0, 10)}</td>
+                  <td>${lastAct ? esc(lastAct.memo) : "-"}</td>
+                </tr>`;
+            })
+            .join("");
+
+    const hotRows = s.hotspots.length
+      ? s.hotspots.map(([p, c], i) => `<li><strong>${i + 1}위.</strong> ${esc(p)} — ${c}건</li>`).join("")
+      : "<li>집계된 구역 없음</li>";
+
+    const reportHtml = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>수도권철도차량정비단 안전 현황 보고서 (${esc(s.periodTitle)})</title>
+  <style>
+    body { font-family: "Malgun Gothic", "Pretendard", sans-serif; color:#0f172a; margin:24px; line-height:1.5; }
+    .head { border-bottom:3px solid #0b1f3f; padding-bottom:12px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:flex-end; }
+    h1 { font-size:20px; margin:0 0 4px; color:#0b1f3f; }
+    .meta { font-size:12px; color:#475569; }
+    .kpi { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:18px; }
+    .kbox { border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; background:#f8fafc; }
+    .kk { font-size:11px; color:#64748b; font-weight:700; }
+    .kv { font-size:18px; font-weight:800; color:#0b1f3f; margin-top:3px; }
+    h2 { font-size:14px; color:#0b1f3f; margin:18px 0 8px; border-left:4px solid #0b1f3f; padding-left:8px; }
+    table { width:100%; border-collapse:collapse; font-size:11.5px; }
+    th, td { border:1px solid #cbd5e1; padding:7px 8px; vertical-align:top; }
+    th { background:#0b1f3f; color:#fff; font-weight:700; }
+    .no-print { margin-bottom:14px; text-align:right; }
+    .pbtn { background:#0b1f3f; color:#fff; border:none; border-radius:8px; padding:9px 16px; font-weight:700; cursor:pointer; }
+    @media print { .no-print { display:none; } body { margin:10mm; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button class="pbtn" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
+  </div>
+  <div class="head">
+    <div>
+      <h1>현장 안전 제보 · 작업 중지 현황 보고서</h1>
+      <div class="meta">소속: 수도권철도차량정비단 · 대상 기간: ${esc(s.periodTitle)}</div>
+    </div>
+    <div class="meta">출력일: ${todayStr}</div>
+  </div>
+  <div class="kpi">
+    <div class="kbox"><div class="kk">총 접수 건수</div><div class="kv">${s.total}건</div></div>
+    <div class="kbox"><div class="kk">처리 완료율</div><div class="kv">${s.completionRate}% (${s.green}건)</div></div>
+    <div class="kbox"><div class="kk">평균 조치 소요</div><div class="kv">${formatDurationMinutes(s.avgResolveMins)}</div></div>
+    <div class="kbox"><div class="kk">작업 중지 요청</div><div class="kv">${s.stopCnt}건</div></div>
+  </div>
+  <h2>위험 요인 다발 구역 TOP 5</h2>
+  <ul style="font-size:12.5px; margin:0 0 14px; padding-left:20px;">${hotRows}</ul>
+  <h2>세부 접수 및 조치 현황 (${s.total}건)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:40px;">No</th>
+        <th style="width:76px;">유형</th>
+        <th>장소 및 내용</th>
+        <th style="width:68px;">상태</th>
+        <th style="width:78px;">접수일</th>
+        <th style="width:28%;">최종 조치 내용</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body>
+</html>`;
+
+    const win = window.open("", "_blank");
+    if (win) {
+      win.document.open();
+      win.document.write(reportHtml);
+      win.document.close();
+      setTimeout(() => { try { win.print(); } catch (_) {} }, 350);
+    } else {
+      const blob = new Blob([reportHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `안수_안전보고서_${s.periodTitle.replace(/\s+/g, "_")}.html`;
+      a.click();
+      showToast("📄 보고서 파일이 다운로드되었습니다. 열어 인쇄/PDF로 저장하세요.");
+    }
+  }
+
+  document.getElementById("btnOpenDashboard").addEventListener("click", () => {
+    renderDashboardModal();
+    openModal("dashboardModal");
+  });
+
+  document.getElementById("btnPrevMonth").addEventListener("click", () => {
+    if (dashAllPeriod) return;
+    dashMonth -= 1;
+    if (dashMonth < 1) { dashMonth = 12; dashYear -= 1; }
+    renderDashboardModal();
+  });
+
+  document.getElementById("btnNextMonth").addEventListener("click", () => {
+    if (dashAllPeriod) return;
+    dashMonth += 1;
+    if (dashMonth > 12) { dashMonth = 1; dashYear += 1; }
+    renderDashboardModal();
+  });
+
+  document.getElementById("btnToggleAllPeriod").addEventListener("click", () => {
+    dashAllPeriod = !dashAllPeriod;
+    renderDashboardModal();
+  });
+
+  document.getElementById("btnPrintMonthlyReport").addEventListener("click", printMonthlySafetyReport);
+
+  // ================================
+  // 10-3. PUSH NOTIFICATION DEEP-LINK HANDLER (?report=ID / ?open=approvals)
+  // ================================
+  function handleDeepLinkQuery(queryString) {
+    try {
+      const params = new URLSearchParams(queryString || window.location.search);
+      const reportParam = params.get("report");
+      const openParam = params.get("open");
+
+      if (openParam === "approvals" && staff && isSysAdmin()) {
+        openSettingsModal("approvals");
+      } else if (reportParam) {
+        const targetId = Number(reportParam);
+        if (targetId && reports.some((r) => Number(r.id) === targetId)) {
+          openDetailModal(targetId);
+        }
+      }
+
+      if (window.location.search) {
+        const cleanUrl = window.location.pathname + window.location.hash;
+        history.replaceState(history.state || { ansu: "home", depth: uiStack.length }, "", cleanUrl);
+      }
+    } catch (_) {}
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", async (ev) => {
+      if (ev.data?.type === "ANSU_OPEN_QUERY" && ev.data.query) {
+        await loadAllData(true);
+        handleDeepLinkQuery(ev.data.query);
+      }
+    });
+  }
+
   // ================================
   // 11. BOOTSTRAP
   // ================================
@@ -4429,6 +5781,7 @@
     setupBackButtonGuard();
     await restoreSession();
     await loadAllData(false);
+    handleDeepLinkQuery(window.location.search);
 
     if (sb) {
       pollTimer = setInterval(() => {
