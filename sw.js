@@ -1,5 +1,4 @@
-const CACHE_NAME = "Ansoo-v8";
-const APP_URL = "https://ryuroot.github.io/Ansoo/";
+const CACHE_NAME = "ansoo-v8";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -15,10 +14,10 @@ self.addEventListener("activate", (event) => {
 
 // 앱이 꺼져 있을 때도 휴대폰 상단 알림 표시
 self.addEventListener("push", (event) => {
+  const appUrl = self.registration.scope;
   let data = {
     title: "🚨 [안수] 새 안전 신고 접수",
-    body: "새로운 안전 신고가 등록되었습니다.",
-    url: APP_URL
+    body: "새로운 안전 신고가 등록되었습니다."
   };
 
   if (event.data) {
@@ -35,20 +34,20 @@ self.addEventListener("push", (event) => {
       icon: "./icon-192.png?v=2",
       badge: "./icon-192.png?v=2",
       vibrate: [200, 100, 200],
-      data: { url: data.url || APP_URL }
+      data: { url: appUrl }
     })
   );
 });
 
-// 상단 알림을 눌렀을 때 안수 앱 바로 열기
+// 상단 알림을 눌렀을 때 현재 앱의 실제 작동 주소(Ansoo)로 바로 열기
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || APP_URL;
+  const targetUrl = self.registration.scope;
 
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
       for (const client of windowClients) {
-        if (client.url.startsWith(APP_URL) && "focus" in client) {
+        if (client.url.startsWith(targetUrl) && "focus" in client) {
           return client.focus();
         }
       }
