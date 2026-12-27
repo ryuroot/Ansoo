@@ -559,30 +559,36 @@
       border-color: var(--navy);
     }
 
-    /* Traffic KPI Summary Strip */
+    /* Traffic KPI Summary Strip (4 States) */
     .summary-strip {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
       margin-bottom: 14px;
     }
 
     .sum-pill {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 7px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       box-shadow: var(--shadow-xs);
       cursor: pointer;
       position: relative;
       overflow: hidden;
-      transition: transform 0.12s ease, border-color 0.15s ease;
+      min-width: 0;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
     .sum-pill:active { transform: scale(0.97); }
+    .sum-pill.active-filter {
+      border-color: var(--navy);
+      background: #f0f6ff;
+      box-shadow: 0 0 0 2px rgba(11, 31, 63, 0.12);
+    }
 
     .sum-pill::before {
       content: "";
@@ -596,19 +602,22 @@
     .sum-pill.st-red::before { background: #ef4444; }
     .sum-pill.st-yellow::before { background: #f59e0b; }
     .sum-pill.st-green::before { background: #22c55e; }
+    .sum-pill.st-gray::before { background: #64748b; }
 
     .sum-label {
-      font-size: 11.5px;
+      font-size: 10.8px;
       font-weight: 700;
       color: var(--muted);
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      white-space: nowrap;
+      letter-spacing: -0.03em;
     }
 
     .sum-dot {
-      width: 7px;
-      height: 7px;
+      width: 6.5px;
+      height: 6.5px;
       border-radius: 50%;
       flex-shrink: 0;
     }
@@ -616,13 +625,22 @@
     .sum-dot.red { background: #ef4444; }
     .sum-dot.yellow { background: #f59e0b; }
     .sum-dot.green { background: #22c55e; }
+    .sum-dot.gray { background: #64748b; }
 
     .sum-count {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
+    }
+
+    @media (max-width: 375px) {
+      .summary-strip { gap: 5px; }
+      .sum-pill { padding: 8px 5px; border-radius: 12px; }
+      .sum-label { font-size: 9.8px; gap: 3px; }
+      .sum-dot { width: 5.5px; height: 5.5px; }
+      .sum-count { font-size: 16.5px; }
     }
 
     /* =========================
@@ -681,6 +699,17 @@
     .tl-dot.on-yellow { background: #fbbf24; box-shadow: 0 0 9px rgba(245, 158, 11, 0.9); }
     .tl-dot.on-green { background: #22c55e; box-shadow: 0 0 9px rgba(34, 197, 94, 0.9); }
 
+    .tl-col.is-gray {
+      background: linear-gradient(180deg, #475569 0%, #64748b 100%);
+    }
+
+    .tl-x-mark {
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
     .card-body {
       flex: 1;
       min-width: 0;
@@ -731,6 +760,7 @@
     .status-badge.red { background: #fee2e2; color: #b91c1c; }
     .status-badge.yellow { background: #fef3c7; color: #b45309; }
     .status-badge.green { background: #dcfce7; color: #15803d; }
+    .status-badge.gray { background: #e2e8f0; color: #334155; }
 
     .map-chip {
       font-size: 10px;
@@ -1301,6 +1331,7 @@
     .tl-item.to-yellow { border-left-color: #f59e0b; background: #fffbeb; }
     .tl-item.to-green { border-left-color: #16a34a; background: #f0fdf4; }
     .tl-item.to-red { border-left-color: #dc2626; background: #fef2f2; }
+    .tl-item.to-gray { border-left-color: #64748b; background: #f1f5f9; }
 
     .tl-head {
       display: flex;
@@ -1334,7 +1365,7 @@
 
     .status-picker {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 7px;
       margin-bottom: 10px;
     }
@@ -1343,9 +1374,9 @@
       border: 1.5px solid #cbd5e1;
       background: #fff;
       border-radius: 12px;
-      padding: 10px 4px;
+      padding: 10px 6px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       text-align: center;
       cursor: pointer;
@@ -1354,7 +1385,44 @@
     .st-opt.selected-red { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
     .st-opt.selected-yellow { border-color: #d97706; background: #fef3c7; color: #92400e; }
     .st-opt.selected-green { border-color: #16a34a; background: #dcfce7; color: #166534; }
+    .st-opt.selected-gray { border-color: #475569; background: #e2e8f0; color: #1e293b; }
     .st-opt:disabled { opacity: 0.45; cursor: not-allowed; background: #e2e8f0; }
+
+    .report-guide-box {
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #78350f;
+      font-size: 12.2px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .full-count-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 0 9px;
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .filter-reset-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: none;
+    }
 
     /* Comments */
     .comment-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
@@ -2166,6 +2234,7 @@
     .stacked-seg.red { background: #ef4444; }
     .stacked-seg.yellow { background: #f59e0b; }
     .stacked-seg.green { background: #22c55e; }
+    .stacked-seg.gray { background: #64748b; }
 
     .legend-row {
       display: flex;
@@ -2480,6 +2549,10 @@
           <span class="sum-label"><span class="sum-dot green"></span>처리 완료</span>
           <span class="sum-count" id="cntGreen" style="color:#16a34a;">0</span>
         </div>
+        <div class="sum-pill st-gray" data-quick-status="gray">
+          <span class="sum-label"><span class="sum-dot gray"></span>조치 불가</span>
+          <span class="sum-count" id="cntGray" style="color:#475569;">0</span>
+        </div>
       </div>
 
       <div class="report-list" id="mainReportList">
@@ -2536,6 +2609,10 @@
             <div id="step2Thumbs" class="step2-thumbs"></div>
           </div>
           <button type="button" class="mini-btn" id="btnBackToPhoto" style="flex-shrink:0;">사진 추가/변경</button>
+        </div>
+
+        <div class="report-guide-box">
+          💡 접수 내용이 부정확하면 조치가 어려울 수 있으니 자세하게 작성하여 주시고, 필요 시 연락처를 기재해 주시면 담당자가 확인 후 연락드리겠습니다.
         </div>
 
         <div class="form-group">
@@ -2662,20 +2739,29 @@
 
       <input type="search" id="searchInput" class="input" placeholder="🔍 장소, 세부 내용, 신고자 검색..." style="margin-bottom:11px;" />
 
-      <div class="filter-row status-row-4" id="statusFilterRow">
-        <button class="chip active" data-st="all">전체 상태</button>
-        <button class="chip" data-st="red"><span class="chip-dot red"></span>접수 대기</button>
-        <button class="chip" data-st="yellow"><span class="chip-dot yellow"></span>조치 중</button>
-        <button class="chip" data-st="green"><span class="chip-dot green"></span>처리 완료</button>
+      <div class="summary-strip" id="fullSummaryStrip" style="margin-bottom:10px;">
+        <div class="sum-pill st-red" data-full-status="red">
+          <span class="sum-label"><span class="sum-dot red"></span>접수 대기</span>
+          <span class="sum-count" id="fullCntRed" style="color:#dc2626;">0</span>
+        </div>
+        <div class="sum-pill st-yellow" data-full-status="yellow">
+          <span class="sum-label"><span class="sum-dot yellow"></span>조치 중</span>
+          <span class="sum-count" id="fullCntYellow" style="color:#d97706;">0</span>
+        </div>
+        <div class="sum-pill st-green" data-full-status="green">
+          <span class="sum-label"><span class="sum-dot green"></span>처리 완료</span>
+          <span class="sum-count" id="fullCntGreen" style="color:#16a34a;">0</span>
+        </div>
+        <div class="sum-pill st-gray" data-full-status="gray">
+          <span class="sum-label"><span class="sum-dot gray"></span>조치 불가</span>
+          <span class="sum-count" id="fullCntGray" style="color:#475569;">0</span>
+        </div>
       </div>
 
-      <div class="filter-row type-row-3" id="typeFilterRow">
-        <button class="chip active" data-tp="all">전체 유형</button>
-        <button class="chip" data-tp="speaker">📢 안전 확성기</button>
-        <button class="chip" data-tp="stop">🛑 SAFETY CALL</button>
+      <div class="full-count-bar">
+        <span id="fullListCount">총 0건</span>
+        <button type="button" class="filter-reset-btn" id="btnResetFullFilter">✕ 전체 보기</button>
       </div>
-
-      <div style="font-size:12px; color:#64748b; font-weight:700; margin:10px 0 8px;" id="fullListCount">총 0건</div>
       <div class="report-list" id="fullReportList"></div>
     </div>
   </div>
@@ -3092,7 +3178,8 @@
   const STATUS_META = {
     red:    { label: "접수 대기", emoji: "🔴" },
     yellow: { label: "조치 중",   emoji: "🟡" },
-    green:  { label: "처리 완료", emoji: "🟢" }
+    green:  { label: "처리 완료", emoji: "🟢" },
+    gray:   { label: "조치 불가", emoji: "⚫" }
   };
 
   function isSysAdmin() {
@@ -4016,7 +4103,7 @@
   function buildReportCardHtml(r) {
     const st = STATUS_META[r.status] || STATUS_META.red;
     const isStop = r.type === "stop";
-    const urgentCls = isStop && r.status !== "green" ? "urgent-stop" : "";
+    const urgentCls = isStop && r.status !== "green" && r.status !== "gray" ? "urgent-stop" : "";
     const actCount = (actionsByReport[r.id] || []).length;
     const comCount = (commentsByReport[r.id] || []).length;
     const photos = getReportPhotos(r);
@@ -4038,11 +4125,14 @@
 
     return `
       <article class="report-card ${urgentCls}" data-report-id="${r.id}">
-        <div class="tl-col" aria-label="${st.label}">
-          <span class="tl-dot ${r.status === "red" ? "on-red" : ""}"></span>
-          <span class="tl-dot ${r.status === "yellow" ? "on-yellow" : ""}"></span>
-          <span class="tl-dot ${r.status === "green" ? "on-green" : ""}"></span>
-        </div>
+        ${r.status === "gray"
+          ? `<div class="tl-col is-gray" aria-label="${st.label}"><span class="tl-x-mark">✕</span></div>`
+          : `<div class="tl-col" aria-label="${st.label}">
+               <span class="tl-dot ${r.status === "red" ? "on-red" : ""}"></span>
+               <span class="tl-dot ${r.status === "yellow" ? "on-yellow" : ""}"></span>
+               <span class="tl-dot ${r.status === "green" ? "on-green" : ""}"></span>
+             </div>`
+        }
         <div class="card-body">
           <div class="card-top">
             <span class="type-badge ${r.type}">${isStop ? "🛑 SAFETY CALL" : "📢 안전 확성기"}</span>
@@ -4091,10 +4181,12 @@
     const redCnt = reports.filter((r) => r.status === "red").length;
     const yellowCnt = reports.filter((r) => r.status === "yellow").length;
     const greenCnt = reports.filter((r) => r.status === "green").length;
+    const grayCnt = reports.filter((r) => r.status === "gray").length;
 
     document.getElementById("cntRed").textContent = redCnt;
     document.getElementById("cntYellow").textContent = yellowCnt;
     document.getElementById("cntGreen").textContent = greenCnt;
+    document.getElementById("cntGray").textContent = grayCnt;
 
     const listEl = document.getElementById("mainReportList");
     if (reports.length === 0) {
@@ -4109,19 +4201,41 @@
 
   function renderFullList() {
     const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-    const filtered = reports.filter((r) => {
-      if (fullFilterStatus !== "all" && r.status !== fullFilterStatus) return false;
-      if (fullFilterType !== "all" && r.type !== fullFilterType) return false;
-      if (q) {
-        const visibleReporter = (!r.is_private || staff) ? (r.reporter || "") : "";
-        const visibleContact = (!r.is_private || staff) ? (r.contact || "") : "";
-        const hay = `${r.place} ${r.detail} ${visibleReporter} ${visibleContact}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
+    const searched = reports.filter((r) => {
+      if (!q) return true;
+      const visibleReporter = (!r.is_private || staff) ? (r.reporter || "") : "";
+      const visibleContact = (!r.is_private || staff) ? (r.contact || "") : "";
+      const hay = `${r.place} ${r.detail} ${visibleReporter} ${visibleContact}`.toLowerCase();
+      return hay.includes(q);
     });
 
-    document.getElementById("fullListCount").textContent = `총 ${filtered.length}건`;
+    // 전체 목록 상단 상태별 숫자 갱신 (검색어가 있을 경우 검색 결과 기준)
+    document.getElementById("fullCntRed").textContent = searched.filter((r) => r.status === "red").length;
+    document.getElementById("fullCntYellow").textContent = searched.filter((r) => r.status === "yellow").length;
+    document.getElementById("fullCntGreen").textContent = searched.filter((r) => r.status === "green").length;
+    document.getElementById("fullCntGray").textContent = searched.filter((r) => r.status === "gray").length;
+
+    document.querySelectorAll("#fullSummaryStrip [data-full-status]").forEach((card) => {
+      card.classList.toggle("active-filter", card.dataset.fullStatus === fullFilterStatus);
+    });
+
+    const filtered = fullFilterStatus === "all"
+      ? searched
+      : searched.filter((r) => r.status === fullFilterStatus);
+
+    const statusLabel = fullFilterStatus === "all"
+      ? "전체"
+      : (STATUS_META[fullFilterStatus]?.label || fullFilterStatus);
+    document.getElementById("fullListCount").textContent =
+      fullFilterStatus === "all"
+        ? `총 ${filtered.length}건`
+        : `${statusLabel} ${filtered.length}건 (전체 ${searched.length}건)`;
+
+    const resetBtn = document.getElementById("btnResetFullFilter");
+    if (resetBtn) {
+      resetBtn.style.display = fullFilterStatus !== "all" ? "inline-flex" : "none";
+    }
+
     const listEl = document.getElementById("fullReportList");
     if (filtered.length === 0) {
       listEl.innerHTML = `<div class="empty-box">조건에 맞는 접수 내역이 없습니다.</div>`;
@@ -4132,20 +4246,28 @@
     bindReportCardEvents(listEl);
   }
 
-  // KPI 카드 클릭 시 해당 상태로 전체 목록 바로 열기
+  // 메인 KPI 카드 클릭 시 해당 상태로 전체 목록 바로 열기
   document.querySelectorAll("[data-quick-status]").forEach((card) => {
     card.addEventListener("click", () => {
       fullFilterStatus = card.dataset.quickStatus;
       fullFilterType = "all";
-      document.querySelectorAll("#statusFilterRow .chip").forEach((b) => {
-        b.classList.toggle("active", b.dataset.st === fullFilterStatus);
-      });
-      document.querySelectorAll("#typeFilterRow .chip").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tp === "all");
-      });
       renderFullList();
       openModal("fullListModal");
     });
+  });
+
+  // 전체 목록 KPI 카드 클릭 시 해당 상태 필터 토글 (다시 누르면 전체 보기)
+  document.querySelectorAll("#fullSummaryStrip [data-full-status]").forEach((card) => {
+    card.addEventListener("click", () => {
+      const target = card.dataset.fullStatus;
+      fullFilterStatus = (fullFilterStatus === target) ? "all" : target;
+      renderFullList();
+    });
+  });
+
+  document.getElementById("btnResetFullFilter").addEventListener("click", () => {
+    fullFilterStatus = "all";
+    renderFullList();
   });
 
   // ================================
@@ -4536,7 +4658,7 @@
 
     // 익명 포함 누구나 켜고 끌 수 있는 조치·완료 알림 박스 (미완료 건 또는 이미 구독 중인 건)
     const isSubbed = getSubscribedReportSet().has(Number(r.id));
-    if (r.status !== "green" || isSubbed) {
+    if ((r.status !== "green" && r.status !== "gray") || isSubbed) {
       html += `
         <div class="detail-sub-box ${isSubbed ? "subscribed" : ""}">
           <div class="detail-sub-text">
@@ -4589,9 +4711,10 @@
           <div style="font-size:11.5px; color:#475569; margin-bottom:9px;">현재와 다른 신호등 단계를 선택하고 조치 내용을 입력해 주세요.</div>
 
           <div class="status-picker">
-            <button type="button" class="st-opt" data-pick="red" ${r.status === "red" ? "disabled" : ""}>🔴 접수 대기${r.status === "red" ? "<br/><small>(현재)</small>" : ""}</button>
-            <button type="button" class="st-opt" data-pick="yellow" ${r.status === "yellow" ? "disabled" : ""}>🟡 조치 중${r.status === "yellow" ? "<br/><small>(현재)</small>" : ""}</button>
-            <button type="button" class="st-opt" data-pick="green" ${r.status === "green" ? "disabled" : ""}>🟢 처리 완료${r.status === "green" ? "<br/><small>(현재)</small>" : ""}</button>
+            <button type="button" class="st-opt" data-pick="red" ${r.status === "red" ? "disabled" : ""}>🔴 접수 대기${r.status === "red" ? " <small>(현재)</small>" : ""}</button>
+            <button type="button" class="st-opt" data-pick="yellow" ${r.status === "yellow" ? "disabled" : ""}>🟡 조치 중${r.status === "yellow" ? " <small>(현재)</small>" : ""}</button>
+            <button type="button" class="st-opt" data-pick="green" ${r.status === "green" ? "disabled" : ""}>🟢 처리 완료${r.status === "green" ? " <small>(현재)</small>" : ""}</button>
+            <button type="button" class="st-opt" data-pick="gray" ${r.status === "gray" ? "disabled" : ""}>⚫ 조치 불가${r.status === "gray" ? " <small>(현재)</small>" : ""}</button>
           </div>
 
           <textarea id="actionMemoInput" class="textarea" style="min-height:76px; margin-bottom:8px;" placeholder="조치 내용을 필수로 입력해 주세요."></textarea>
@@ -4725,7 +4848,7 @@
             actPhotoUrl = await uploadPhoto(pendingActionPhotoBlob, "actions");
           }
 
-          const { data, error } = await sb.rpc("manager_update_status", {
+          let res = await sb.rpc("ansu_update_status", {
             p_token: staff.token,
             p_report_id: r.id,
             p_to_status: selectedNextStatus,
@@ -4733,9 +4856,24 @@
             p_photo_url: actPhotoUrl
           });
 
-          if (error) throw error;
-          if (!data?.ok) {
-            showToast(data?.error || "상태 변경에 실패했습니다.");
+          // v3.6 업그레이드 SQL 적용 전이라면 기존 RPC로 fallback (조치 불가 선택 시 안내)
+          if (res.error && String(res.error.message || "").includes("ansu_update_status")) {
+            if (selectedNextStatus === "gray") {
+              showToast("Supabase SQL Editor에서 supabase_upgrade_v4.sql을 먼저 실행해 주세요.");
+              return;
+            }
+            res = await sb.rpc("manager_update_status", {
+              p_token: staff.token,
+              p_report_id: r.id,
+              p_to_status: selectedNextStatus,
+              p_memo: memo,
+              p_photo_url: actPhotoUrl
+            });
+          }
+
+          if (res.error) throw res.error;
+          if (!res.data?.ok) {
+            showToast(res.data?.error || "상태 변경에 실패했습니다.");
             return;
           }
 
@@ -4796,35 +4934,11 @@
   document.getElementById("btnFullList").addEventListener("click", () => {
     fullFilterStatus = "all";
     fullFilterType = "all";
-    document.querySelectorAll("#statusFilterRow .chip").forEach((b) => {
-      b.classList.toggle("active", b.dataset.st === "all");
-    });
-    document.querySelectorAll("#typeFilterRow .chip").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tp === "all");
-    });
     renderFullList();
     openModal("fullListModal");
   });
 
   document.getElementById("searchInput").addEventListener("input", renderFullList);
-
-  document.querySelectorAll("#statusFilterRow .chip").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      fullFilterStatus = btn.dataset.st;
-      document.querySelectorAll("#statusFilterRow .chip").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderFullList();
-    });
-  });
-
-  document.querySelectorAll("#typeFilterRow .chip").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      fullFilterType = btn.dataset.tp;
-      document.querySelectorAll("#typeFilterRow .chip").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderFullList();
-    });
-  });
 
   // ================================
   // 8-1. EXCEL IMAGE EMBEDDING HELPERS (BEFORE / AFTER PHOTOS)
@@ -5176,7 +5290,6 @@
     const todayStr = fmtDate(new Date().toISOString()).slice(0, 10);
     const filterDesc = [
       fullFilterStatus === "all" ? "전체 상태" : (STATUS_META[fullFilterStatus]?.label || fullFilterStatus),
-      fullFilterType === "all" ? "전체 유형" : (fullFilterType === "stop" ? "SAFETY CALL" : "안전 확성기"),
       q ? `검색: ${q}` : ""
     ].filter(Boolean).join(" · ");
 
@@ -6455,6 +6568,7 @@
     const red = filtered.filter((r) => r.status === "red").length;
     const yellow = filtered.filter((r) => r.status === "yellow").length;
     const green = filtered.filter((r) => r.status === "green").length;
+    const gray = filtered.filter((r) => r.status === "gray").length;
     const speakerCnt = filtered.filter((r) => r.type !== "stop").length;
     const stopCnt = filtered.filter((r) => r.type === "stop").length;
     const completionRate = total > 0 ? Math.round((green / total) * 100) : 0;
@@ -6508,6 +6622,7 @@
       red,
       yellow,
       green,
+      gray,
       speakerCnt,
       stopCnt,
       completionRate,
@@ -6535,6 +6650,7 @@
     const redPct = s.total ? (s.red / s.total) * 100 : 0;
     const yellowPct = s.total ? (s.yellow / s.total) * 100 : 0;
     const greenPct = s.total ? (s.green / s.total) * 100 : 0;
+    const grayPct = s.total ? (s.gray / s.total) * 100 : 0;
     const maxTrend = Math.max(1, ...s.trend.map((t) => t.total));
     const maxHot = Math.max(1, ...(s.hotspots.map((h) => h[1])));
 
@@ -6602,11 +6718,13 @@
           <div class="stacked-seg red" style="width:${redPct}%;"></div>
           <div class="stacked-seg yellow" style="width:${yellowPct}%;"></div>
           <div class="stacked-seg green" style="width:${greenPct}%;"></div>
+          <div class="stacked-seg gray" style="width:${grayPct}%;"></div>
         </div>
         <div class="legend-row">
           <span style="color:#dc2626;">🔴 대기 ${s.red}건 (${Math.round(redPct)}%)</span>
           <span style="color:#d97706;">🟡 조치중 ${s.yellow}건 (${Math.round(yellowPct)}%)</span>
           <span style="color:#16a34a;">🟢 완료 ${s.green}건 (${Math.round(greenPct)}%)</span>
+          <span style="color:#475569;">⚫ 불가 ${s.gray}건 (${Math.round(grayPct)}%)</span>
         </div>
       </div>
 
@@ -6639,6 +6757,7 @@
       { "항목": "접수 대기 (🔴)", "수치": `${s.red}건` },
       { "항목": "조치 중 (🟡)", "수치": `${s.yellow}건` },
       { "항목": "처리 완료 (🟢)", "수치": `${s.green}건` },
+      { "항목": "조치 불가 (⚫)", "수치": `${s.gray}건` },
       { "항목": "처리 완료율", "수치": `${s.completionRate}%` },
       { "항목": "평균 조치 소요 시간", "수치": formatDurationMinutes(s.avgResolveMins) }
     ];
@@ -6777,9 +6896,9 @@
   </div>
   <div class="kpi">
     <div class="kbox"><div class="kk">총 접수 건수</div><div class="kv">${s.total}건</div></div>
-    <div class="kbox"><div class="kk">처리 완료율</div><div class="kv">${s.completionRate}% (${s.green}건)</div></div>
+    <div class="kbox"><div class="kk">처리 완료 / 조치 불가</div><div class="kv">${s.green}건 / ${s.gray}건</div></div>
+    <div class="kbox"><div class="kk">처리 완료율</div><div class="kv">${s.completionRate}%</div></div>
     <div class="kbox"><div class="kk">평균 조치 소요</div><div class="kv">${formatDurationMinutes(s.avgResolveMins)}</div></div>
-    <div class="kbox"><div class="kk">작업 중지 요청</div><div class="kv">${s.stopCnt}건</div></div>
   </div>
   <h2>위험 요인 다발 구역 TOP 5</h2>
   <ul style="font-size:12.5px; margin:0 0 14px; padding-left:20px;">${hotRows}</ul>

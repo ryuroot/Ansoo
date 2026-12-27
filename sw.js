@@ -1,4 +1,4 @@
-const CACHE_NAME = "ansoo-v16";
+const CACHE_NAME = "ansoo-v17";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
