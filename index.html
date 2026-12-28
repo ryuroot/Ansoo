@@ -417,17 +417,67 @@
        ========================= */
     .main-wrap { padding: 15px; }
 
-    .action-grid {
+    .action-groups {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 20px;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: stretch;
+    }
+
+    .action-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 8px 7px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--shadow-xs);
+      min-width: 0;
+    }
+
+    .action-group.vehicle-group {
+      border-color: #ddd6fe;
+      background: linear-gradient(180deg, #faf7ff 0%, #ffffff 100%);
+    }
+
+    .action-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .action-group.vehicle-group .action-group-head {
+      color: #5b21b6;
+    }
+
+    .action-group-btns {
+      display: grid;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .action-group-btns.two-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .action-group-btns.one-col {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .hero-btn {
       border: none;
-      border-radius: 22px;
-      padding: 20px 14px 18px;
+      border-radius: 15px;
+      padding: 13px 9px 12px;
       color: #fff;
       text-align: left;
       cursor: pointer;
@@ -435,10 +485,12 @@
       flex-direction: column;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
+      gap: 9px;
       position: relative;
       overflow: hidden;
       font-family: inherit;
+      min-width: 0;
+      height: 100%;
       transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
 
@@ -454,7 +506,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      border-radius: 22px;
+      border-radius: 15px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
       pointer-events: none;
     }
@@ -463,46 +515,71 @@
 
     .hero-btn.speaker {
       background: linear-gradient(155deg, #2563eb 0%, #1d4ed8 58%, #1e40af 100%);
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 7px 16px rgba(37, 99, 235, 0.24);
     }
 
     .hero-btn.stop {
       background: linear-gradient(155deg, #ef4444 0%, #dc2626 58%, #991b1b 100%);
-      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.28);
+      box-shadow: 0 7px 16px rgba(220, 38, 38, 0.24);
+    }
+
+    .hero-btn.defect {
+      background: linear-gradient(155deg, #7c3aed 0%, #6d28d9 58%, #4c1d95 100%);
+      box-shadow: 0 7px 16px rgba(109, 40, 217, 0.24);
     }
 
     .hero-icon-wrap {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       background: rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+      font-size: 19px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
     }
 
     .hero-copy {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       width: 100%;
+      min-width: 0;
     }
 
     .hero-title {
-      font-size: 16.5px;
+      font-size: 13px;
       font-weight: 800;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.03em;
       line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hero-sub {
-      font-size: 11.5px;
-      color: rgba(255, 255, 255, 0.88);
+      font-size: 10.2px;
+      color: rgba(255, 255, 255, 0.9);
       font-weight: 500;
-      line-height: 1.35;
+      line-height: 1.3;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 380px) {
+      .action-groups { gap: 6px; }
+      .action-group { padding: 7px 5px 6px; border-radius: 15px; }
+      .action-group-btns { gap: 5px; }
+      .hero-btn { padding: 11px 7px 10px; border-radius: 13px; gap: 7px; }
+      .hero-btn::after { border-radius: 13px; }
+      .hero-icon-wrap { width: 32px; height: 32px; font-size: 17px; border-radius: 9px; }
+      .hero-title { font-size: 11.5px; }
+      .hero-sub { font-size: 9.2px; }
     }
 
     /* Section Header */
@@ -746,6 +823,7 @@
 
     .type-badge.speaker { background: #eff6ff; color: #1d4ed8; }
     .type-badge.stop { background: #fef2f2; color: #dc2626; }
+    .type-badge.defect { background: #f5f3ff; color: #6d28d9; }
 
     .status-badge {
       font-size: 10px;
@@ -1168,6 +1246,7 @@
     .btn-blue { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #fff; }
     .btn-red { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #fff; }
     .btn-green { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: #fff; }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1.5px solid #cbd5e1; }
 
     .btn-row { display: flex; gap: 8px; }
@@ -2505,23 +2584,41 @@
 
   <!-- MAIN CONTENT -->
   <main class="main-wrap">
-    <!-- 2 HERO ACTION CARDS -->
-    <section class="action-grid">
-      <button class="hero-btn speaker" id="btnSpeaker">
-        <span class="hero-icon-wrap">📢</span>
-        <div class="hero-copy">
-          <span class="hero-title">안전 확성기</span>
-          <span class="hero-sub">위험 요인 · 개선 제보</span>
-        </div>
-      </button>
+    <!-- 2 CATEGORY GROUPS: 산업안전(2) + 차량 안전(1) -->
+    <section class="action-groups" aria-label="안전 제보 유형">
+      <div class="action-group">
+        <div class="action-group-head">🦺 산업안전</div>
+        <div class="action-group-btns two-cols">
+          <button class="hero-btn speaker" id="btnSpeaker">
+            <span class="hero-icon-wrap">📢</span>
+            <div class="hero-copy">
+              <span class="hero-title">안전 확성기</span>
+              <span class="hero-sub">위험·개선 제보</span>
+            </div>
+          </button>
 
-      <button class="hero-btn stop" id="btnSafetyCall">
-        <span class="hero-icon-wrap">🛑</span>
-        <div class="hero-copy">
-          <span class="hero-title">SAFETY CALL</span>
-          <span class="hero-sub">긴급 작업 중지 요청</span>
+          <button class="hero-btn stop" id="btnSafetyCall">
+            <span class="hero-icon-wrap">🛑</span>
+            <div class="hero-copy">
+              <span class="hero-title">SAFETY CALL</span>
+              <span class="hero-sub">긴급 작업 중지</span>
+            </div>
+          </button>
         </div>
-      </button>
+      </div>
+
+      <div class="action-group vehicle-group">
+        <div class="action-group-head">🚄 차량 안전</div>
+        <div class="action-group-btns one-col">
+          <button class="hero-btn defect" id="btnPotentialDefect">
+            <span class="hero-icon-wrap">🔧</span>
+            <div class="hero-copy">
+              <span class="hero-title">잠재 장애 제보</span>
+              <span class="hero-sub">차량 이상·결함</span>
+            </div>
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- REPORT LIST SECTION -->
@@ -3181,6 +3278,52 @@
     green:  { label: "처리 완료", emoji: "🟢" },
     gray:   { label: "조치 불가", emoji: "⚫" }
   };
+
+  const TYPE_META = {
+    speaker: {
+      category: "산업안전",
+      badgeText: "📢 안전 확성기",
+      shortLabel: "안전확성기",
+      excelLabel: "안전 확성기(산업안전)",
+      modalTitle: "📢 안전 확성기 접수 (산업안전)",
+      submitText: "📢 안전 제보 저장",
+      submitBtnClass: "btn btn-blue",
+      toastText: "📢 안전 확성기 제보가 정상 접수되었습니다.",
+      alertPrefix: "📢 [안전 확성기]",
+      placePlaceholder: "예) 고속차량 정비고 3선, 중정비동 1층 작업대",
+      detailPlaceholder: "위험 상황, 설비 이상, 개선이 필요한 내용을 적어주세요."
+    },
+    stop: {
+      category: "산업안전",
+      badgeText: "🛑 SAFETY CALL",
+      shortLabel: "작업중지",
+      excelLabel: "SAFETY CALL(작업 중지)",
+      modalTitle: "🛑 SAFETY CALL (작업 중지 요청)",
+      submitText: "🛑 작업 중지 요청 저장",
+      submitBtnClass: "btn btn-red",
+      toastText: "🛑 작업 중지 요청이 정상 접수되었습니다.",
+      alertPrefix: "🛑 [작업 중지 요청]",
+      placePlaceholder: "예) 고속차량 정비고 3선, 중정비동 1층 작업대",
+      detailPlaceholder: "작업 중지가 필요한 긴급 위험 상황을 자세히 적어주세요."
+    },
+    defect: {
+      category: "차량 안전",
+      badgeText: "🔧 잠재 장애 제보",
+      shortLabel: "잠재장애",
+      excelLabel: "잠재 장애 제보(차량 안전)",
+      modalTitle: "🔧 잠재 장애 제보 (차량 안전)",
+      submitText: "🔧 잠재 장애 제보 저장",
+      submitBtnClass: "btn btn-purple",
+      toastText: "🔧 잠재 장애 제보가 정상 접수되었습니다.",
+      alertPrefix: "🔧 [잠재 장애 제보]",
+      placePlaceholder: "예) KTX 05호기 3호차 하부 대차, 12편성 객실 출입문",
+      detailPlaceholder: "차량 이상 징후, 잠재 장애 요인, 점검·정비가 필요한 부위와 증상을 적어주세요."
+    }
+  };
+
+  function getTypeMeta(type) {
+    return TYPE_META[type] || TYPE_META.speaker;
+  }
 
   function isSysAdmin() {
     if (!staff) return false;
@@ -3950,7 +4093,7 @@
 
     if (unreadReports.length > 0) {
       const latest = unreadReports[0];
-      const prefix = latest.type === "stop" ? "🛑 [작업 중지 요청]" : "📢 [안전 확성기]";
+      const prefix = getTypeMeta(latest.type).alertPrefix;
       document.getElementById("liveAlertTitle").textContent =
         `${prefix} 새 접수 ${unreadReports.length}건`;
       document.getElementById("liveAlertDesc").textContent =
@@ -4135,7 +4278,7 @@
         }
         <div class="card-body">
           <div class="card-top">
-            <span class="type-badge ${r.type}">${isStop ? "🛑 SAFETY CALL" : "📢 안전 확성기"}</span>
+            <span class="type-badge ${esc(r.type || "speaker")}">${getTypeMeta(r.type).badgeText}</span>
             <span class="status-badge ${r.status}">${st.label}</span>
             ${mapChipHtml}
             ${adminDelHtml}
@@ -4324,24 +4467,28 @@
     pendingReportPhotos = [];
     clearGpsState();
 
-    document.getElementById("reportModalTitle").textContent =
-      type === "stop" ? "🛑 SAFETY CALL (작업 중지 요청)" : "📢 안전 확성기 접수";
+    const tm = getTypeMeta(type);
+    document.getElementById("reportModalTitle").textContent = tm.modalTitle;
 
     document.getElementById("cameraInput").value = "";
     document.getElementById("albumInput").value = "";
     renderPendingPhotosUI();
 
-    document.getElementById("inputPlace").value = "";
+    const placeInput = document.getElementById("inputPlace");
+    placeInput.value = "";
+    placeInput.placeholder = tm.placePlaceholder;
     document.getElementById("inputReporter").value = "";
     document.getElementById("chkPrivate").checked = false;
     document.getElementById("privateHint").classList.remove("show");
     document.getElementById("inputContact").value = "";
-    document.getElementById("inputDetail").value = "";
+    const detailInput = document.getElementById("inputDetail");
+    detailInput.value = "";
+    detailInput.placeholder = tm.detailPlaceholder;
     document.getElementById("chkStatusNotify").checked = false;
 
     const submitBtn = document.getElementById("btnSubmitReport");
-    submitBtn.className = type === "stop" ? "btn btn-red" : "btn btn-blue";
-    submitBtn.textContent = type === "stop" ? "🛑 작업 중지 요청 저장" : "📢 안전 제보 저장";
+    submitBtn.className = tm.submitBtnClass;
+    submitBtn.textContent = tm.submitText;
 
     goReportStep(1);
     openModal("reportModal");
@@ -4374,6 +4521,7 @@
 
   document.getElementById("btnSpeaker").addEventListener("click", () => startReportFlow("speaker"));
   document.getElementById("btnSafetyCall").addEventListener("click", () => startReportFlow("stop"));
+  document.getElementById("btnPotentialDefect").addEventListener("click", () => startReportFlow("defect"));
 
   document.getElementById("btnTakePhoto").addEventListener("click", () => {
     if (pendingReportPhotos.length >= MAX_REPORT_PHOTOS) {
@@ -4519,16 +4667,17 @@
       if (wantStatusNotify && subscribedOk) {
         showToast("🔔 접수 완료! 조치·완료 시 이 휴대폰으로 알려드립니다.");
       } else {
-        showToast(
-          currentReportType === "stop"
-            ? "🛑 작업 중지 요청이 정상 접수되었습니다."
-            : "📢 안전 확성기 제보가 정상 접수되었습니다."
-        );
+        showToast(getTypeMeta(currentReportType).toastText);
       }
       await loadAllData(true);
     } catch (err) {
       console.error(err);
-      showToast("저장 실패: " + (err.message || "네트워크 상태를 확인해 주세요."));
+      const errMsg = String(err?.message || "");
+      if (currentReportType === "defect" && (errMsg.includes("check constraint") || errMsg.includes("type"))) {
+        showToast("Supabase SQL Editor에서 supabase_upgrade_v5.sql을 먼저 실행해 주세요.");
+      } else {
+        showToast("저장 실패: " + (errMsg || "네트워크 상태를 확인해 주세요."));
+      }
     } finally {
       setLoading(false);
     }
@@ -4559,7 +4708,7 @@
     const photos = getReportPhotos(r);
 
     document.getElementById("detailTitle").innerHTML = `
-      <span>${isStop ? "🛑 SAFETY CALL" : "📢 안전 확성기"}</span>
+      <span>${getTypeMeta(r.type).badgeText}</span>
       <span class="status-badge ${r.status}">${st.label}</span>
     `;
 
@@ -5161,7 +5310,7 @@
 
           const row = ws.addRow({
             id: r.id,
-            type: r.type === "stop" ? "SAFETY CALL(작업 중지)" : "안전 확성기",
+            type: getTypeMeta(r.type).excelLabel,
             status: p.st.label,
             place: r.place,
             detail: r.detail || "",
@@ -5236,7 +5385,7 @@
       const r = p.r;
       return {
         "접수번호": r.id,
-        "유형": r.type === "stop" ? "SAFETY CALL(작업 중지)" : "안전 확성기",
+        "유형": getTypeMeta(r.type).excelLabel,
         "신호등 상태": p.st.label,
         "장소": r.place,
         "GPS 좌표": hasValidGps(r) ? `${r.gps_lat}, ${r.gps_lng}` : "",
@@ -5316,7 +5465,7 @@
         return `
           <tr>
             <td style="text-align:center;">${idx + 1}</td>
-            <td style="text-align:center;">${r.type === "stop" ? "작업중지" : "안전확성기"}</td>
+            <td style="text-align:center;">${getTypeMeta(r.type).shortLabel}</td>
             <td style="text-align:center;">${esc(st.label)}</td>
             <td><strong>${esc(r.place)}</strong><br/><span style="color:#475569;">${esc(r.detail || "-")}</span></td>
             <td><div class="ba-cell">${beforeHtml}${afterHtml}</div></td>
@@ -6295,7 +6444,7 @@
           const row = ws.addRow({
             no: idx + 1,
             id: r.id,
-            type: r.type === "stop" ? "SAFETY CALL(작업 중지)" : "안전 확성기",
+            type: getTypeMeta(r.type).excelLabel,
             status: st.label,
             place: r.place,
             detail: r.detail || "",
@@ -6365,7 +6514,7 @@
       return {
         "번호": idx + 1,
         "접수번호": r.id,
-        "유형": r.type === "stop" ? "SAFETY CALL(작업 중지)" : "안전 확성기",
+        "유형": getTypeMeta(r.type).excelLabel,
         "상태": st.label,
         "장소": r.place,
         "세부 내용": r.detail || "",
@@ -6427,7 +6576,7 @@
         return `
           <div class="case">
             <div class="chead">
-              <div><strong>#${idx + 1}. ${esc(r.place)}</strong> <span class="badge">${r.type === "stop" ? "작업중지" : "안전확성기"} · ${esc(st.label)}</span></div>
+              <div><strong>#${idx + 1}. ${esc(r.place)}</strong> <span class="badge">${getTypeMeta(r.type).shortLabel} · ${esc(st.label)}</span></div>
               <div class="cdate">${fmtDate(r.created_at).slice(0, 10)} → ${it.afterDate ? fmtDate(it.afterDate).slice(0, 10) : "-"}</div>
             </div>
             <div class="pgrid">${beforeBox}${afterBox}</div>
@@ -6569,8 +6718,9 @@
     const yellow = filtered.filter((r) => r.status === "yellow").length;
     const green = filtered.filter((r) => r.status === "green").length;
     const gray = filtered.filter((r) => r.status === "gray").length;
-    const speakerCnt = filtered.filter((r) => r.type !== "stop").length;
+    const speakerCnt = filtered.filter((r) => r.type !== "stop" && r.type !== "defect").length;
     const stopCnt = filtered.filter((r) => r.type === "stop").length;
+    const defectCnt = filtered.filter((r) => r.type === "defect").length;
     const completionRate = total > 0 ? Math.round((green / total) * 100) : 0;
 
     // 평균 완료 소요 시간 (접수 → 처리 완료 조치 시각)
@@ -6625,6 +6775,7 @@
       gray,
       speakerCnt,
       stopCnt,
+      defectCnt,
       completionRate,
       avgResolveMins,
       hotspots,
@@ -6693,7 +6844,7 @@
         <div class="kpi-card">
           <div class="kpi-k">총 안전 접수</div>
           <div class="kpi-v">${s.total}건</div>
-          <div class="kpi-sub">확성기 ${s.speakerCnt} · 작업중지 ${s.stopCnt}</div>
+          <div class="kpi-sub">확성기 ${s.speakerCnt} · 중지 ${s.stopCnt} · 잠재장애 ${s.defectCnt}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-k">처리 완료율</div>
@@ -6752,8 +6903,9 @@
     const summaryRows = [
       { "항목": "대상 기간", "수치": s.periodTitle },
       { "항목": "총 안전 접수 건수", "수치": `${s.total}건` },
-      { "항목": "안전 확성기", "수치": `${s.speakerCnt}건` },
-      { "항목": "SAFETY CALL(작업 중지)", "수치": `${s.stopCnt}건` },
+      { "항목": "안전 확성기 (산업안전)", "수치": `${s.speakerCnt}건` },
+      { "항목": "SAFETY CALL (산업안전)", "수치": `${s.stopCnt}건` },
+      { "항목": "잠재 장애 제보 (차량 안전)", "수치": `${s.defectCnt}건` },
       { "항목": "접수 대기 (🔴)", "수치": `${s.red}건` },
       { "항목": "조치 중 (🟡)", "수치": `${s.yellow}건` },
       { "항목": "처리 완료 (🟢)", "수치": `${s.green}건` },
@@ -6780,7 +6932,7 @@
       return {
         "번호": idx + 1,
         "접수번호": r.id,
-        "유형": r.type === "stop" ? "SAFETY CALL(작업 중지)" : "안전 확성기",
+        "유형": getTypeMeta(r.type).excelLabel,
         "상태": st.label,
         "장소": r.place,
         "세부 내용": r.detail || "",
@@ -6847,7 +6999,7 @@
               return `
                 <tr>
                   <td style="text-align:center;">${idx + 1}</td>
-                  <td style="text-align:center;">${r.type === "stop" ? "작업중지" : "안전확성기"}</td>
+                  <td style="text-align:center;">${getTypeMeta(r.type).shortLabel}</td>
                   <td><strong>${esc(r.place)}</strong><br/><span style="color:#475569;">${esc(r.detail || "-")}</span></td>
                   <td style="text-align:center;">${esc(st.label)}</td>
                   <td style="text-align:center;">${fmtDate(r.created_at).slice(0, 10)}</td>
