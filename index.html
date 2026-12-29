@@ -1135,7 +1135,7 @@
 
     .textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
 
-    .private-hint {
+    .private-always-note {
       margin-top: 6px;
       padding: 8px 11px;
       border-radius: 10px;
@@ -1143,11 +1143,9 @@
       border: 1px solid #bfdbfe;
       color: #1e40af;
       font-size: 11.5px;
-      font-weight: 700;
-      display: none;
+      font-weight: 600;
+      line-height: 1.45;
     }
-
-    .private-hint.show { display: block; }
 
     .place-input-row {
       display: flex;
@@ -2536,7 +2534,9 @@
       </div>
 
       <div class="header-actions" id="headerActions">
+        <!-- 권한신청 버튼 임시 숨김 (다시 살리려면 아래 주석 해제)
         <button class="h-btn" id="btnOpenRoleReq">📝 권한신청</button>
+        -->
         <button class="h-btn accent" id="btnOpenLogin">🔐 로그인</button>
       </div>
     </div>
@@ -2727,21 +2727,18 @@
         <div class="form-group">
           <label class="form-label" for="inputReporter">
             <span>신고자 (선택)</span>
-            <label class="checkbox-row">
-              <input type="checkbox" id="chkPrivate" />
-              <span>🔒 비공개 (담당자만 확인)</span>
-            </label>
+            <span style="font-size:11px; color:#1d4ed8; font-weight:800;">🔒 담당자만 확인 (비공개)</span>
           </label>
-          <input type="text" id="inputReporter" class="input" placeholder="비워두면 '익명'으로 접수됩니다" />
-          <div class="private-hint" id="privateHint">🔒 비공개 선택됨: 입력한 이름과 연락처는 로그인한 담당자·관리자에게만 보입니다.</div>
+          <input type="text" id="inputReporter" class="input" placeholder="미기재 시 '익명' · 기재해도 자동 비공개" />
+          <div class="private-always-note">🔒 <strong>미기재 시 '익명'</strong>으로 접수되며, 이름이나 연락처를 기재하셔도 <strong>자동 비공개 처리</strong>되어 로그인한 담당자만 확인할 수 있습니다.</div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="inputContact">
             <span>연락처 (선택)</span>
-            <span style="font-size:11px; color:#64748b;">비워두어도 됩니다</span>
+            <span style="font-size:11px; color:#1d4ed8; font-weight:800;">🔒 담당자만 확인 (비공개)</span>
           </label>
-          <input type="tel" id="inputContact" class="input" inputmode="tel" placeholder="예) 010-1234-5678 (비워두면 생략)" />
+          <input type="tel" id="inputContact" class="input" inputmode="tel" placeholder="예) 010-1234-5678 (미기재 가능 · 기재 시 비공개)" />
         </div>
 
         <div class="form-group">
@@ -3398,12 +3395,22 @@
     return list;
   }
 
+  function isAnonymousReporter(r) {
+    if (!r) return true;
+    if (typeof r.is_anonymous === "boolean") return r.is_anonymous;
+    if (r.reporter === "익명") return true;
+    if (!r.reporter && !r.is_private) return true;
+    return false;
+  }
+
   function getDisplayReporter(r) {
-    const raw = r.reporter || "익명";
-    if (r.is_private) {
-      return staff ? `🔒 ${raw} (비공개)` : "🔒 비공개";
+    if (isAnonymousReporter(r)) {
+      return "익명";
     }
-    return raw;
+    if (staff) {
+      return `🔒 ${r.reporter || "익명"} (비공개)`;
+    }
+    return "🔒 비공개";
   }
 
   function fmtDate(iso) {
@@ -4242,10 +4249,13 @@
       refreshPushButtonState();
     } else {
       wrap.innerHTML = `
+        <!-- 권한신청 버튼 임시 숨김 (다시 살리려면 아래 주석 해제)
         <button class="h-btn" id="btnOpenRoleReq">📝 권한신청</button>
+        -->
         <button class="h-btn accent" id="btnOpenLogin">🔐 로그인</button>
       `;
-      document.getElementById("btnOpenRoleReq").addEventListener("click", openRoleRequestModal);
+      const roleReqBtn = document.getElementById("btnOpenRoleReq");
+      if (roleReqBtn) roleReqBtn.addEventListener("click", openRoleRequestModal);
       document.getElementById("btnOpenLogin").addEventListener("click", () => {
         document.getElementById("loginId").value = "";
         document.getElementById("loginPw").value = "";
@@ -4364,8 +4374,8 @@
     const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
     const searched = reports.filter((r) => {
       if (!q) return true;
-      const visibleReporter = (!r.is_private || staff) ? (r.reporter || "") : "";
-      const visibleContact = (!r.is_private || staff) ? (r.contact || "") : "";
+      const visibleReporter = staff ? (r.reporter || "") : "";
+      const visibleContact = staff ? (r.contact || "") : "";
       const hay = `${r.place} ${r.detail} ${visibleReporter} ${visibleContact}`.toLowerCase();
       return hay.includes(q);
     });
@@ -4496,8 +4506,6 @@
     placeInput.value = "";
     placeInput.placeholder = tm.placePlaceholder;
     document.getElementById("inputReporter").value = "";
-    document.getElementById("chkPrivate").checked = false;
-    document.getElementById("privateHint").classList.remove("show");
     document.getElementById("inputContact").value = "";
     const detailInput = document.getElementById("inputDetail");
     detailInput.value = "";
@@ -4595,10 +4603,6 @@
   document.getElementById("btnPrevStep").addEventListener("click", () => goReportStep(1));
   document.getElementById("btnBackToPhoto").addEventListener("click", () => goReportStep(1));
 
-  document.getElementById("chkPrivate").addEventListener("change", (e) => {
-    document.getElementById("privateHint").classList.toggle("show", e.target.checked);
-  });
-
   document.getElementById("btnSubmitReport").addEventListener("click", () => {
     const place = document.getElementById("inputPlace").value.trim();
     const reporter = document.getElementById("inputReporter").value.trim();
@@ -4632,11 +4636,12 @@
 
   async function commitReportToServer() {
     const place = document.getElementById("inputPlace").value.trim();
-    const isPrivate = document.getElementById("chkPrivate").checked;
     const rawReporter = document.getElementById("inputReporter").value.trim();
     const reporter = rawReporter || "익명";
     const rawContact = document.getElementById("inputContact").value.trim();
     const contact = rawContact || null;
+    // 이름 또는 연락처를 기재하면 무조건 비공개(담당자만 확인)로 저장
+    const isPrivate = Boolean(rawReporter || rawContact);
     const detail = document.getElementById("inputDetail").value.trim();
 
     setLoading(true, "서버에 안전하게 접수 중...");
@@ -4791,29 +4796,28 @@
       html += `</div>`;
     }
 
-    let reporterValueHtml = esc(r.reporter || "익명");
-    if (r.is_private) {
+    let reporterValueHtml = "익명";
+    if (!isAnonymousReporter(r)) {
       reporterValueHtml = staff
         ? `${esc(r.reporter || "익명")} <span style="font-size:11px; color:#1d4ed8;">(🔒 비공개)</span>`
         : `<span style="color:#64748b;">🔒 비공개 (담당자만 확인 가능)</span>`;
     }
 
     let contactLineHtml = "";
-    if (r.contact || (r.is_private && !staff && r.has_contact)) {
-      if (r.is_private && !staff) {
+    if (r.contact || (!staff && r.has_contact)) {
+      if (!staff) {
         contactLineHtml = `
           <div class="info-line">
             <span class="info-k">연락처</span>
             <span class="info-v" style="color:#64748b;">🔒 비공개 (담당자만 확인 가능)</span>
           </div>
         `;
-      } else {
+      } else if (r.contact) {
         const safeTel = esc(String(r.contact).replace(/[^0-9+*#-]/g, ""));
-        const privTag = r.is_private ? ` <span style="font-size:11px; color:#1d4ed8;">(🔒 비공개)</span>` : "";
         contactLineHtml = `
           <div class="info-line">
             <span class="info-k">연락처</span>
-            <span class="info-v"><a href="tel:${safeTel}" style="color:#1d4ed8; text-decoration:none; font-weight:800;">📞 ${esc(r.contact)}</a>${privTag}</span>
+            <span class="info-v"><a href="tel:${safeTel}" style="color:#1d4ed8; text-decoration:none; font-weight:800;">📞 ${esc(r.contact)}</a> <span style="font-size:11px; color:#1d4ed8;">(🔒 비공개)</span></span>
           </div>
         `;
       }
@@ -5140,8 +5144,8 @@
       if (fullFilterStatus !== "all" && r.status !== fullFilterStatus) return false;
       if (fullFilterType !== "all" && r.type !== fullFilterType) return false;
       if (q) {
-        const visibleReporter = (!r.is_private || staff) ? (r.reporter || "") : "";
-        const visibleContact = (!r.is_private || staff) ? (r.contact || "") : "";
+        const visibleReporter = staff ? (r.reporter || "") : "";
+        const visibleContact = staff ? (r.contact || "") : "";
         const hay = `${r.place} ${r.detail} ${visibleReporter} ${visibleContact}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
@@ -5361,7 +5365,7 @@
             actions: p.actSummary || "-",
             reporter: r.reporter || "익명",
             contact: r.contact || "",
-            priv: r.is_private ? "비공개" : "공개",
+            priv: (isAnonymousReporter(r) && !r.contact) ? "익명" : "비공개",
             createdAt: fmtDate(r.created_at),
             gps: hasValidGps(r) ? `${r.gps_lat}, ${r.gps_lng}` : "",
             map: hasValidGps(r) ? buildKakaoMapUrl(r.gps_lat, r.gps_lng, r.place) : "",
@@ -5432,7 +5436,7 @@
         "장소": r.place,
         "GPS 좌표": hasValidGps(r) ? `${r.gps_lat}, ${r.gps_lng}` : "",
         "카카오맵 링크": hasValidGps(r) ? buildKakaoMapUrl(r.gps_lat, r.gps_lng, r.place) : "",
-        "공개 여부": r.is_private ? "비공개" : "공개",
+        "공개 여부": (isAnonymousReporter(r) && !r.contact) ? "익명" : "비공개",
         "신고자": r.reporter || "익명",
         "연락처": r.contact || "",
         "세부 내용": r.detail || "",
@@ -5511,7 +5515,7 @@
             <td style="text-align:center;">${esc(st.label)}</td>
             <td><strong>${esc(r.place)}</strong><br/><span style="color:#475569;">${esc(r.detail || "-")}</span></td>
             <td><div class="ba-cell">${beforeHtml}${afterHtml}</div></td>
-            <td>${esc(r.reporter || "익명")}${r.is_private ? " (비공개)" : ""}${r.contact ? "<br/>" + esc(r.contact) : ""}</td>
+            <td>${esc(r.reporter || "익명")}${!isAnonymousReporter(r) ? " (비공개)" : ""}${r.contact ? "<br/>" + esc(r.contact) : ""}</td>
             <td style="text-align:center;">${fmtDate(r.created_at).slice(0, 10)}</td>
             <td>${actStr}</td>
           </tr>`;
@@ -5756,7 +5760,16 @@
     pendingRoleRequestCount = 0;
     localStorage.removeItem(STORAGE_TOKEN);
     unreadReports = [];
-    reports = reports.map((r) => (r.is_private ? { ...r, reporter: null, contact: null } : r));
+    reports = reports.map((r) => {
+      const anon = isAnonymousReporter(r);
+      return {
+        ...r,
+        is_anonymous: anon,
+        has_contact: Boolean(r.has_contact || r.contact),
+        reporter: anon ? "익명" : null,
+        contact: null
+      };
+    });
     document.getElementById("liveAlertBanner").style.display = "none";
     renderHeader();
     renderMainList();
