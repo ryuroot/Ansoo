@@ -4027,8 +4027,26 @@
 
     if (!silent) setLoading(true, "현장 데이터 불러오는 중...");
     try {
+      async function fetchReportsSecure() {
+        const rpcRes = await sb.rpc("ansu_list_reports", {
+          p_token: staff?.token || null,
+          p_limit: 300
+        });
+        if (!rpcRes.error && rpcRes.data?.ok) {
+          return { data: rpcRes.data.items || [], error: null };
+        }
+        // supabase_upgrade_v6.sql 적용 전 임시 fallback
+        if (rpcRes.error && String(rpcRes.error.message || "").includes("ansu_list_reports")) {
+          return await sb.from("safety_reports").select("*").order("created_at", { ascending: false }).limit(300);
+        }
+        return {
+          data: null,
+          error: rpcRes.error || new Error(rpcRes.data?.error || "접수 목록 조회 실패")
+        };
+      }
+
       const tasks = [
-        sb.from("safety_reports").select("*").order("created_at", { ascending: false }).limit(300),
+        fetchReportsSecure(),
         sb.from("safety_actions").select("*").order("created_at", { ascending: true }),
         sb.from("safety_comments").select("*").order("created_at", { ascending: true })
       ];
@@ -4633,32 +4651,56 @@
       const wantStatusNotify = document.getElementById("chkStatusNotify").checked;
 
       setLoading(true, "접수 내용 저장 중...");
-      const { data: insertedRow, error } = await sb
-        .from("safety_reports")
-        .insert({
-          type: currentReportType,
-          place,
-          reporter,
-          contact,
-          is_private: isPrivate,
-          detail,
-          photo_url: uploadedUrls[0] || null,
-          photo_urls: uploadedUrls,
-          status: "red",
-          gps_lat: pendingGps ? pendingGps.lat : null,
-          gps_lng: pendingGps ? pendingGps.lng : null,
-          gps_accuracy: pendingGps ? pendingGps.accuracy : null,
-          gps_address: pendingGps ? (pendingGps.address || null) : null
-        })
-        .select("id")
-        .maybeSingle();
+      let newReportId = null;
+      const rpcCreate = await sb.rpc("ansu_create_report", {
+        p_type: currentReportType,
+        p_place: place,
+        p_reporter: reporter,
+        p_contact: contact,
+        p_is_private: isPrivate,
+        p_detail: detail,
+        p_photo_url: uploadedUrls[0] || null,
+        p_photo_urls: uploadedUrls,
+        p_gps_lat: pendingGps ? pendingGps.lat : null,
+        p_gps_lng: pendingGps ? pendingGps.lng : null,
+        p_gps_accuracy: pendingGps ? pendingGps.accuracy : null,
+        p_gps_address: pendingGps ? (pendingGps.address || null) : null
+      });
 
-      if (error) throw error;
+      if (!rpcCreate.error && rpcCreate.data?.ok) {
+        newReportId = rpcCreate.data.id || null;
+      } else if (rpcCreate.error && String(rpcCreate.error.message || "").includes("ansu_create_report")) {
+        // supabase_upgrade_v6.sql 적용 전 임시 fallback
+        const { data: insertedRow, error } = await sb
+          .from("safety_reports")
+          .insert({
+            type: currentReportType,
+            place,
+            reporter,
+            contact,
+            is_private: isPrivate,
+            detail,
+            photo_url: uploadedUrls[0] || null,
+            photo_urls: uploadedUrls,
+            status: "red",
+            gps_lat: pendingGps ? pendingGps.lat : null,
+            gps_lng: pendingGps ? pendingGps.lng : null,
+            gps_accuracy: pendingGps ? pendingGps.accuracy : null,
+            gps_address: pendingGps ? (pendingGps.address || null) : null
+          })
+          .select("id")
+          .maybeSingle();
+
+        if (error) throw error;
+        newReportId = insertedRow?.id || null;
+      } else {
+        throw rpcCreate.error || new Error(rpcCreate.data?.error || "접수 저장 실패");
+      }
 
       let subscribedOk = false;
-      if (wantStatusNotify && insertedRow?.id) {
+      if (wantStatusNotify && newReportId) {
         setLoading(true, "조치·완료 알림 연결 중...");
-        subscribedOk = await subscribeReportStatusPush(insertedRow.id, true);
+        subscribedOk = await subscribeReportStatusPush(newReportId, true);
       }
 
       pendingReportPhotos = [];
@@ -4757,7 +4799,7 @@
     }
 
     let contactLineHtml = "";
-    if (r.contact) {
+    if (r.contact || (r.is_private && !staff && r.has_contact)) {
       if (r.is_private && !staff) {
         contactLineHtml = `
           <div class="info-line">
@@ -5688,13 +5730,7 @@
       localStorage.setItem(STORAGE_TOKEN, data.token);
       closeModal("loginModal");
       renderHeader();
-      renderMainList();
-      if (document.getElementById("fullListModal").classList.contains("open")) {
-        renderFullList();
-      }
-      if (currentDetailId && document.getElementById("detailModal").classList.contains("open")) {
-        renderDetailModal(currentDetailId);
-      }
+      await loadAllData(true);
       checkStaffNotifications(false);
       showToast(`${staff.name}님 (${getRoleLabel(staff.role, staff.id)}) 환영합니다!`);
     } catch (err) {
@@ -5720,6 +5756,7 @@
     pendingRoleRequestCount = 0;
     localStorage.removeItem(STORAGE_TOKEN);
     unreadReports = [];
+    reports = reports.map((r) => (r.is_private ? { ...r, reporter: null, contact: null } : r));
     document.getElementById("liveAlertBanner").style.display = "none";
     renderHeader();
     renderMainList();
